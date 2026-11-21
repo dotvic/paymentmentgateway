@@ -19,6 +19,7 @@ try { const t = fs.readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8"), a 
 const LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true" width="26" height="26"><rect x="2" y="26" width="36" height="10" rx="5" fill="#ffc23d"/><path d="M8 26V15h4v-3h4v3h2V9h4v6h2v-3h4v3h4v11z" fill="#ff6b57"/><path d="M17 26v-6a3 3 0 0 1 6 0v6z" fill="#fff"/></svg>';
 
 const SITE_CSS = `
+html{overflow-y:scroll;scrollbar-color:#8a7fd6 #eee9f8}html::-webkit-scrollbar{width:14px}html::-webkit-scrollbar-track{background:#eee9f8}html::-webkit-scrollbar-thumb{background:#8a7fd6;border-radius:8px;border:3px solid #eee9f8;min-height:48px}html::-webkit-scrollbar-thumb:hover{background:#6b46f0}
 .sitebar{background:var(--term);color:var(--term-ink);font-size:14px}
 .sitebar .wrap{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:center;padding-top:8px;padding-bottom:8px}
 .sitebar a{color:var(--term-mute);text-decoration:none;padding:2px 0}.sitebar a:hover,.sitebar a[aria-current]{color:#fff}
