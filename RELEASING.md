@@ -35,3 +35,10 @@ The Dockerfile copies files by name. Add any new top-level .js file to the COPY 
 
 ## Run locally
 `npm test`, `npm run check:image`, and `npm i --no-save playwright && npx playwright install chromium && npm run test:ui`.
+
+## Audio explanations (ElevenLabs)
+Guides and lessons can have a narrated "Listen" player. Audio is made once and stored on the data volume (`/data/audio`), so listening costs nothing extra.
+1. Set the key and, optionally, a voice: `fly secrets set ELEVENLABS_API_KEY=<key> --app paymentmentgateway` and `fly secrets set ELEVENLABS_VOICE_ID=<voice id> --app paymentmentgateway`. `ELEVENLABS_MODEL` defaults to `eleven_multilingual_v2`.
+2. Check what would be sent (needs `ADMIN_TOKEN` set on the app and in your shell): `$env:ADMIN_TOKEN = "<token>"; node tools/audio.js https://zanboxx.com plan`
+3. Generate a few first to judge the voice: `node tools/audio.js https://zanboxx.com generate k:tokenization l:merchant-risk:0`
+4. Generate everything once happy: `node tools/audio.js https://zanboxx.com generate all --yes`. Re-running only regenerates items whose text changed.

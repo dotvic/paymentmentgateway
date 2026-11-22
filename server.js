@@ -71,8 +71,8 @@ const PAGES = {}, ASSETS = {};
 })();
 function sendPage(res, pg) {
   const csp = pg.script
-    ? "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
-    : "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+    ? "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; media-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    : "default-src 'none'; style-src 'unsafe-inline'; media-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
   res.writeHead(200, {
     "content-type": "text/html; charset=utf-8", "content-length": pg.body.length, "cache-control": "no-cache",
     "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "content-security-policy": csp,

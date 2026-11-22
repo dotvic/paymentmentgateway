@@ -8,7 +8,7 @@ const srv = spawn("node", ["server.js"], {
   env: {
     ...process.env, PORT, DATA_FILE: `/tmp/dryrun-test-${Date.now()}.json`, ALLOW_PRIVATE_WEBHOOKS: "1", RETRY_MS: "0,200", SETTLE_DELAY_MS: "300", DISPUTE_REVIEW_DELAY_MS: "300",
     SIGNUPS_PER_HOUR: "50", MAIL_IP_PER_HOUR: "100", EMAIL_API_KEY: "re_test", EMAIL_FROM: "Zanboxx <login@example.test>", EMAIL_API_BASE: `http://127.0.0.1:${MAIL_PORT}`,
-    ADMIN_TOKEN: "admsmoke", STRIPE_SECRET_KEY: "sk_test_mock", STRIPE_PRICE_ID: "price_test_1", STRIPE_WEBHOOK_SECRET: WH_SECRET, ANTHROPIC_API_KEY: "sk-ant-mock", ANTHROPIC_API_BASE: `http://127.0.0.1:${AI_PORT}`, TUTOR_MODEL: "mock-model",
+    ADMIN_TOKEN: "admsmoke", ELEVENLABS_API_KEY: "el-mock", ELEVENLABS_API_BASE: `http://127.0.0.1:${AI_PORT}`, AUDIO_DIR: `/tmp/zanboxx-audio-${Date.now()}`, STRIPE_SECRET_KEY: "sk_test_mock", STRIPE_PRICE_ID: "price_test_1", STRIPE_WEBHOOK_SECRET: WH_SECRET, ANTHROPIC_API_KEY: "sk-ant-mock", ANTHROPIC_API_BASE: `http://127.0.0.1:${AI_PORT}`, TUTOR_MODEL: "mock-model",
     STRIPE_API_BASE: `http://127.0.0.1:${STRIPE_PORT}`, PUBLIC_URL: "https://example.test", PRO_PRICE_LABEL: "EUR 19 per month",
     OPERATOR_NAME: "Test Operator Ltd", OPERATOR_ADDRESS: "1 Test Street", CONTACT_EMAIL: "legal@example.test",
   },
@@ -53,8 +53,10 @@ const receiver = http.createServer((req, res) => {
 }).listen(HOOK);
 
 const aiCalls = [];
+const ttsCalls = [];
 const mockAI = http.createServer((req, res) => {
   let d = ""; req.on("data", (c) => (d += c)); req.on("end", () => {
+    if (req.url.startsWith("/v1/text-to-speech/")) { ttsCalls.push({ url: req.url, key: req.headers["xi-api-key"], body: JSON.parse(d || "{}") }); if (JSON.parse(d || "{}").text.includes("TTS-FAIL")) { res.statusCode = 401; return res.end("bad key"); } res.setHeader("content-type", "audio/mpeg"); return res.end(Buffer.from("ID3-FAKE-MP3-" + "x".repeat(2000))); }
     const body = JSON.parse(d || "{}"); aiCalls.push({ url: req.url, key: req.headers["x-api-key"], ver: req.headers["anthropic-version"], body });
     const last = body.messages[body.messages.length - 1].content;
     res.setHeader("content-type", "application/json");
@@ -1440,6 +1442,25 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
         const CP2 = await fresh(); const c0 = (await CP2("POST", "/v1/academy/courses/payments-capstone/tasks/check")).body; assert.equal(c0.tasks_total, 6); assert.equal(c0.tasks_done, 0);
         await CP2("POST", "/v1/payouts/simulate", { sales: [{ day: 1, amount: 100 }] }); await CP2("POST", "/v1/bnpl/plan", { amount: 120, plan: "pay4" }); await CP2("POST", "/v1/lifecycle/simulate", { cycles: [{ retail: { amount: 120, day: 5 } }] });
         const c1 = (await CP2("POST", "/v1/academy/courses/payments-capstone/tasks/check")).body; assert.equal(c1.tasks_done, 3, JSON.stringify(c1.tasks));
+      }
+      { // Audio explanations
+        const adm = { authorization: "Bearer admsmoke" };
+        assert.equal((await fetch(BASE + "/admin/audio/plan")).status, 401);
+        const plan = await (await fetch(BASE + "/admin/audio/plan", { headers: adm })).json(); assert.equal(plan.configured, true); assert.ok(plan.total_items > 100); assert.equal(plan.done, 0); assert.ok(plan.items.every((i) => i.key !== "k:glossary"));
+        const page0 = await (await fetch(BASE + "/knowledge/tokenization")).text(); assert.ok(!page0.includes("<audio"), "no player before audio exists");
+        const post = (b) => fetch(BASE + "/admin/audio/generate", { method: "POST", headers: { ...adm, "content-type": "application/json" }, body: JSON.stringify(b) });
+        assert.equal((await post({ items: ["k:nope"] })).status, 400);
+        const dry = await (await post({ items: ["k:tokenization"], dry_run: true })).json(); assert.equal(dry.would_generate.length, 1); assert.equal(ttsCalls.length, 0);
+        const g = await (await post({ items: ["k:tokenization", "l:payment-cryptography:0"] })).json(); assert.equal(g.generated, 2, JSON.stringify(g)); assert.equal(g.remaining, 0); assert.equal(ttsCalls[0].key, "el-mock"); assert.ok(ttsCalls[0].body.text.length > 200); assert.ok(!/[`|]/.test(ttsCalls[0].body.text), "markdown stripped"); assert.ok(ttsCalls[0].url.includes("output_format=mp3"));
+        const before = ttsCalls.length; const again = await (await post({ items: ["k:tokenization"] })).json(); assert.equal(again.generated, 0); assert.equal(ttsCalls.length, before, "unchanged text is not regenerated");
+        const a = await fetch(BASE + "/audio/k/tokenization.mp3"); assert.equal(a.status, 200); assert.equal(a.headers.get("content-type"), "audio/mpeg"); assert.match(a.headers.get("accept-ranges"), /bytes/); assert.ok((await a.arrayBuffer()).byteLength > 1000);
+        const rg = await fetch(BASE + "/audio/k/tokenization.mp3", { headers: { range: "bytes=0-9" } }); assert.equal(rg.status, 206); assert.equal((await rg.arrayBuffer()).byteLength, 10);
+        assert.equal((await fetch(BASE + "/audio/k/glossary.mp3")).status, 404); assert.notEqual((await fetch(BASE + "/audio/k/..%2Fdata.mp3")).status, 200);
+        const page1 = await (await fetch(BASE + "/knowledge/tokenization")).text(); assert.ok(page1.includes('<audio controls') && page1.includes("/audio/k/tokenization.mp3"));
+        const csp = (await fetch(BASE + "/knowledge/tokenization")).headers.get("content-security-policy"); assert.match(csp, /media-src 'self'/);
+        const ac = await (await fetch(BASE + "/academy/payment-cryptography")).text(); assert.ok(ac.includes("/audio/l/payment-cryptography-0.mp3"));
+        const plan2 = await (await fetch(BASE + "/admin/audio/plan", { headers: adm })).json(); assert.equal(plan2.done, 2);
+        const forced = await (await post({ items: ["k:tokenization"], force: true })).json(); assert.equal(forced.generated, 1, "force regenerates");
       }
       { // Messaging explorer
         const M = await fresh(); const f = { 2: "4111111111111111", 3: "000000", 4: "000000001250", 7: "1120103045", 11: "000417", 41: "TERM0001", 42: "MERCHANT0000001", 49: "978" };
