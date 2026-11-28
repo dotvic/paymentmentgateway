@@ -7,7 +7,7 @@ const WH_SECRET = "whsec_test_secret";
 const srv = spawn("node", ["server.js"], {
   env: {
     ...process.env, PORT, DATA_FILE: `/tmp/dryrun-test-${Date.now()}.json`, ALLOW_PRIVATE_WEBHOOKS: "1", RETRY_MS: "0,200", SETTLE_DELAY_MS: "300", DISPUTE_REVIEW_DELAY_MS: "300",
-    SIGNUPS_PER_HOUR: "50", MAIL_IP_PER_HOUR: "100", EMAIL_API_KEY: "re_test", EMAIL_FROM: "Zanboxx <login@example.test>", EMAIL_API_BASE: `http://127.0.0.1:${MAIL_PORT}`,
+    SIGNUPS_PER_HOUR: "80", MAIL_IP_PER_HOUR: "100", EMAIL_API_KEY: "re_test", EMAIL_FROM: "Zanboxx <login@example.test>", EMAIL_API_BASE: `http://127.0.0.1:${MAIL_PORT}`,
     ADMIN_TOKEN: "admsmoke", ELEVENLABS_API_KEY: "el-mock", ELEVENLABS_API_BASE: `http://127.0.0.1:${AI_PORT}`, AUDIO_DIR: `/tmp/zanboxx-audio-${Date.now()}`, STRIPE_SECRET_KEY: "sk_test_mock", STRIPE_PRICE_ID: "price_test_1", STRIPE_WEBHOOK_SECRET: WH_SECRET, ANTHROPIC_API_KEY: "sk-ant-mock", ANTHROPIC_API_BASE: `http://127.0.0.1:${AI_PORT}`, TUTOR_MODEL: "mock-model",
     STRIPE_API_BASE: `http://127.0.0.1:${STRIPE_PORT}`, PUBLIC_URL: "https://example.test", PRO_PRICE_LABEL: "EUR 19 per month",
     OPERATOR_NAME: "Test Operator Ltd", OPERATOR_ADDRESS: "1 Test Street", CONTACT_EMAIL: "legal@example.test",
@@ -1461,6 +1461,25 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
         assert.equal((await S("DELETE", `/v1/scenarios/${list[3].id}`)).status, 200); const S2 = await fresh(); for (let i = 0; i < 10; i++) assert.equal((await S2("POST", "/v1/scenarios", { name: "n" + i, steps: [{ method: "GET", path: "/v1/usage" }] })).status, 201); assert.equal((await S2("POST", "/v1/scenarios", { name: "over", steps: [{ method: "GET", path: "/v1/usage" }] })).status, 409);
         await S("POST", "/v1/payments", { request_id: "mg1", method: "card", transaction_type: "purchase", amount: 10.51, currency: "EUR", scenario: "amount" });
         const ck = await S("POST", "/v1/academy/courses/api-testing/tasks/check"); assert.equal(ck.body.tasks_done, 5, JSON.stringify(ck.body));
+      }
+      { // Test clock
+        const C = await fresh();
+        assert.equal((await fetch(BASE + "/v1/clock")).status, 401);
+        const c0 = await C("GET", "/v1/clock"); assert.equal(c0.status, 200); assert.equal(c0.body.offset_seconds, 0); assert.equal(c0.body.open_disputes.length, 0);
+        for (const bad of [{}, { days: -1 }, { days: "x" }, { days: 0 }, { days: 61 }]) assert.equal((await C("POST", "/v1/clock/advance", bad)).status, 400, JSON.stringify(bad));
+        const pay = await C("POST", "/v1/payments", { request_id: "clk-1", method: "card", transaction_type: "purchase", amount: 10, currency: "EUR", card_number: "4111111111111111", expiry_month: 12, expiry_year: 2030, cvv: "123" });
+        assert.equal(pay.status, 201, JSON.stringify(pay.body));
+        const dsp = await C("POST", `/v1/payments/${pay.body.id}/dispute`, { response_window_seconds: 7200 }); assert.equal(dsp.status, 201, JSON.stringify(dsp.body)); assert.equal(dsp.body.state, "needs_response");
+        const mid = await C("GET", "/v1/clock"); assert.equal(mid.body.open_disputes.length, 1);
+        const a1 = await C("POST", "/v1/clock/advance", { hours: 1 }); assert.equal(a1.status, 200); assert.ok(Math.abs(a1.body.offset_seconds - 3600) < 5);
+        assert.equal((await C("GET", `/v1/disputes/${dsp.body.id}`)).body.state, "needs_response", "one hour is inside the two hour window");
+        const a2 = await C("POST", "/v1/clock/advance", { hours: 2 }); assert.equal(a2.status, 200);
+        const lost = await C("GET", `/v1/disputes/${dsp.body.id}`); assert.equal(lost.body.state, "lost"); assert.equal(lost.body.resolution.cause, "no_response");
+        assert.ok(Date.parse(lost.body.resolution.at) > Date.now() + 3000e3, "resolution is stamped with the account clock");
+        assert.equal((await C("POST", "/v1/clock/advance", { days: 60 })).status, 400, "cumulative limit");
+        const rs = await C("POST", "/v1/clock/reset"); assert.equal(rs.status, 200); assert.equal(rs.body.offset_seconds, 0);
+        const lab = await fetch(BASE + "/labs/clock"); assert.equal(lab.status, 200); assert.ok((await lab.text()).includes("Test clock"));
+        const spec = await (await fetch(BASE + "/openapi.json")).json(); assert.ok(spec.paths["/v1/clock/advance"] && spec.paths["/v1/clock"]);
       }
       { // Troubleshooting casebook
         const K = await fresh();

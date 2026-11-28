@@ -96,7 +96,7 @@ module.exports = function createSettlement({ bad, rnd }) {
     });
     const { totals, payouts } = totalsAndPayouts(records);
     const pd = new Date(Date.parse(cutoff + "T00:00:00Z") + PAYOUT_DAYS * 864e5).toISOString().slice(0, 10);
-    const b = { id, cutoff, created_at: new Date().toISOString(), payout_date: pd, record_count: records.length, totals, payouts: payouts.map((p) => ({ ...p, payout_date: pd })), records };
+    const b = { id, cutoff, created_at: new Date(Date.now() + ((acc.clock && acc.clock.offset_ms) || 0)).toISOString(), payout_date: pd, record_count: records.length, totals, payouts: payouts.map((p) => ({ ...p, payout_date: pd })), records };
     acc.settlements = acc.settlements || [];
     acc.settlements.unshift(b);
     if (acc.settlements.length > MAX_BATCHES) acc.settlements.length = MAX_BATCHES;

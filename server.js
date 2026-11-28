@@ -859,7 +859,7 @@ async function route(req, res) {
     save(acc); emitDispute(acc, d, "dispute.created");
     return send(res, 201, DSP.publicDispute(d));
   }
-  const today = () => new Date().toISOString().slice(0, 10);
+  const today = () => new Date(Date.now() + ((acc.clock && acc.clock.offset_ms) || 0)).toISOString().slice(0, 10);
   if (m === "GET" && path === "/v1/reports/transactions") {
     const date = url.searchParams.get("date") || today();
     if (!validDate(date)) throw bad(400, "invalid_request", "date must be a real date like 2026-11-03 (UTC)");
@@ -906,6 +906,24 @@ async function route(req, res) {
         return send(res, 200, a);
       }
     }
+    throw bad(404, "not_found", "Unknown endpoint");
+  }
+  if (path === "/v1/clock" || path.startsWith("/v1/clock/")) {
+    // Per-account test clock: shifts dispute deadlines, dispute reviews and settlement dates. Payment timestamps stay real.
+    const MAX_OFFSET = 60 * 864e5, off = () => (acc.clock && acc.clock.offset_ms) || 0;
+    const view = () => ({ real_now: new Date().toISOString(), now: new Date(Date.now() + off()).toISOString(), offset_seconds: Math.round(off() / 1000), max_offset_days: 60, open_disputes: (acc.disputes || []).filter(DSP.isOpen).map((d) => ({ id: d.id, state: d.state, due_by: d.due_by, review_at: d.review_at || null })) });
+    if (m === "GET" && path === "/v1/clock") { sweepDisputes(acc); return send(res, 200, view()); }
+    if (m === "POST" && path === "/v1/clock/advance") {
+      const b = await readBody(req), unit = { seconds: 1e3, minutes: 6e4, hours: 36e5, days: 864e5 };
+      let ms = 0, any = false;
+      for (const k of Object.keys(unit)) if (b[k] !== undefined) { any = true; if (typeof b[k] !== "number" || !Number.isFinite(b[k]) || b[k] < 0) throw bad(400, "invalid_request", k + " must be a number of zero or more"); ms += b[k] * unit[k]; }
+      if (!any || ms <= 0) throw bad(400, "invalid_request", "Send at least one of seconds, minutes, hours or days, above zero");
+      if (off() + ms > MAX_OFFSET) throw bad(400, "invalid_request", "The test clock can be at most 60 days ahead. Reset it to start again");
+      acc.clock = { offset_ms: Math.round(off() + ms), did: { ...((acc.clock && acc.clock.did) || {}), advanced: true } };
+      sweepDisputes(acc); save(acc);
+      return send(res, 200, view());
+    }
+    if (m === "POST" && path === "/v1/clock/reset") { acc.clock = { offset_ms: 0, did: { ...((acc.clock && acc.clock.did) || {}) } }; save(acc); return send(res, 200, view()); }
     throw bad(404, "not_found", "Unknown endpoint");
   }
   if (path === "/v1/disputes" || path.startsWith("/v1/disputes/")) {

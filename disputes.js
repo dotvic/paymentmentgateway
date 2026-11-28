@@ -44,7 +44,11 @@ const MAX_DISPUTES = 50, MAX_FIELD = 2000;
 const DEFAULT_WINDOW_S = 7 * 24 * 3600;
 
 module.exports = function createDisputes({ bad, rnd, r2, reviewMs }) {
-  const now = () => new Date().toISOString();
+  // Per-account test clock: the caller's offset (set by POST /v1/clock/advance) shifts "now" for dispute timing.
+  let skew = 0;
+  const useClock = (acc) => { skew = (acc && acc.clock && acc.clock.offset_ms) || 0; };
+  const nowMs = () => Date.now() + skew;
+  const now = () => new Date(nowMs()).toISOString();
   const note = (d, event, text) => d.history.push({ at: now(), event, note: text });
   const isOpen = (d) => d.state === "needs_response" || d.state === "under_review";
 
@@ -70,6 +74,7 @@ module.exports = function createDisputes({ bad, rnd, r2, reviewMs }) {
 
   // Raises a dispute on a payment (the sandbox stands in for the cardholder's bank).
   function create(acc, p, b) {
+    useClock(acc);
     if (p.method !== "card") throw bad(422, "SBX-4230", "Disputes are available for card payments only");
     if (p.transaction_state !== "success" || !["purchase", "capture-authorization"].includes(p.transaction_type)) throw bad(422, "SBX-4231", "Only a successful purchase or capture can be disputed");
     if (p.dispute_id) throw bad(409, "dispute_exists", "This payment already has a dispute", { dispute_id: p.dispute_id });
@@ -90,7 +95,7 @@ module.exports = function createDisputes({ bad, rnd, r2, reviewMs }) {
     }
     const cat = CATEGORIES[reason.category];
     const shifted = reason.category === "fraud" && !!(p.authentication && p.authentication.liability_shift === true);
-    const t = Date.now();
+    const t = nowMs();
     const d = {
       id: "dp_" + rnd(8), payment_id: p.id, state: "needs_response", amount, currency: p.currency, scheme: p.scheme || null,
       reason: { ...reason, claim: cat.claim }, created_at: now(), due_by: new Date(t + win * 1000).toISOString(),
@@ -108,6 +113,7 @@ module.exports = function createDisputes({ bad, rnd, r2, reviewMs }) {
   }
 
   function submitEvidence(acc, p, d, b) {
+    useClock(acc);
     if (d.state !== "needs_response") throw bad(409, "invalid_state", d.state === "under_review" ? "Evidence was already submitted; the bank is reviewing it" : `The dispute is closed (${d.state})`);
     const ev = b && typeof b.evidence === "object" && b.evidence && !Array.isArray(b.evidence) ? b.evidence : b;
     const clean = {};
@@ -119,13 +125,14 @@ module.exports = function createDisputes({ bad, rnd, r2, reviewMs }) {
       if (s) clean[k] = s;
     }
     if (!Object.keys(clean).length) throw bad(400, "invalid_request", `Send at least one evidence field. Accepted: ${d.evidence_requirements.accepted.join(", ")}`);
-    d.evidence = clean; d.evidence_submitted_at = now(); d.state = "under_review"; d.review_at = new Date(Date.now() + reviewMs).toISOString();
+    d.evidence = clean; d.evidence_submitted_at = now(); d.state = "under_review"; d.review_at = new Date(nowMs() + reviewMs).toISOString();
     note(d, "evidence_submitted", `You submitted ${Object.keys(clean).length} evidence field${Object.keys(clean).length === 1 ? "" : "s"}. Evidence can only be submitted once. The bank is reviewing it.`);
     syncPayment(p, d);
     return d;
   }
 
   function accept(acc, p, d) {
+    useClock(acc);
     if (d.state !== "needs_response") throw bad(409, "invalid_state", d.state === "under_review" ? "Evidence was already submitted; the bank is reviewing it" : `The dispute is closed (${d.state})`);
     close(p, d, "lost", "accepted", "You accepted the dispute. The money stays with the cardholder.");
     return d;
@@ -139,7 +146,8 @@ module.exports = function createDisputes({ bad, rnd, r2, reviewMs }) {
   }
 
   // Decides disputes that are due: reviews that finished and deadlines that passed. Returns the events to send.
-  function sweep(acc, t = Date.now()) {
+  function sweep(acc, t) {
+    useClock(acc); if (t === undefined) t = nowMs();
     const events = [];
     for (const d of acc.disputes || []) {
       const p = acc.payments.find((x) => x.id === d.payment_id);

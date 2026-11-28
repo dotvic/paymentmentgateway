@@ -420,4 +420,5 @@ module.exports = [
   ["Late response", "An answer that arrives after the sender stopped waiting. It may still mean money moved, so it should be reversed or reconciled, not ignored."],
   ["Replay", "Sending the same transaction data again. Hosts spot it because a real card's counter always moves forward."],
   ["Root cause", "The underlying reason a problem happened, as opposed to the first error message you noticed."],
+  ["Test clock", "A sandbox control that moves your account forward in time so deadlines, reviews and settlement days can be tested in seconds instead of days."],
 ];
