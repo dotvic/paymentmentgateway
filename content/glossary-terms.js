@@ -411,4 +411,9 @@ module.exports = [
   ["Big-endian", "Writing the most significant byte of a number first."],
   ["Tag-length-value (TLV)", "A data layout in which each element has a tag naming it, a length, then the value."],
   ["Constructed element", "A tag-length-value element whose value is made of other elements."],
+  ["Magic amount", "A test amount whose cents choose the outcome of a sandbox payment, such as .51 for insufficient funds."],
+  ["Test scenario", "A short list of API calls with the results you expect, used to check an integration."],
+  ["Regression test", "A test that checks something that used to work still works after a change."],
+  ["Flaky test", "A test that sometimes passes and sometimes fails without any change to the code."],
+  ["Request identifier", "A unique value sent with a request so a repeat of the same request can be recognised and rejected."],
 ];

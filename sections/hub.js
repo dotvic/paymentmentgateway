@@ -20,6 +20,8 @@ module.exports = function ({ html, UI, esc }) {
       ["/labs/types", "Transaction types", "Beginner", "Every card transaction type on a debit side and a credit side, with ledgers and a sequence runner.", "transaction-types", "debit-and-credit-transaction-types"],
       ["/labs/acquiring", "POS acquiring and certification", "Advanced", "Terminals, chip decisions and certification tests.", "pos-acquiring", "pos-acquiring-and-certification"],
       ["/labs/terminal", "Terminal messaging", "Advanced", "Authorisation, reversal, void, tip adjustment and batch close.", "terminal-messaging", "terminal-messages-and-batches"],
+      ["/labs/scenarios", "Saved scenarios", "Intermediate", "Save API test scenarios with expected results, run them, and run the same checks in CI.", "api-testing", "testing-a-payments-api-with-saved-scenarios"],
+      ["/decline-codes", "Decline and status codes", "Beginner", "Every code the test API returns, with magic amounts and ways to trigger each one.", "api-testing", "testing-a-payments-api-with-saved-scenarios"],
       ["/labs/encoding", "Bits, bytes and hex", "Beginner", "Convert between text, hex, binary, packed decimal, ASCII and EBCDIC.", "bits-bytes-and-tlv", "bits-bytes-and-hex-for-payments"],
       ["/labs/tlv", "TLV decoder", "Beginner", "Decode tag-length-value data into a tree and practise reading tags and lengths.", "bits-bytes-and-tlv", "bits-bytes-and-hex-for-payments"],
       ["/labs/messages", "Messaging explorer", "Intermediate", "Build and read card messages field by field, compare with XML-style documents and find the fault in broken messages.", "messaging-formats", "reading-card-messages-bitmaps-and-fields"],

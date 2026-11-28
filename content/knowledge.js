@@ -1729,6 +1729,36 @@ Many chip and terminal exchanges use elements made of a tag, a length and a valu
 
 The Bits, bytes and hex lab converts between all of these, and the TLV decoder draws elements as a tree. The Bits, bytes and TLV course walks through them in order. Next, read a whole message in the [Messaging explorer](/labs/messages).` });
 
+pages.push({ slug: "testing-a-payments-api-with-saved-scenarios", title: "Testing a payments API with saved scenarios", category: "Concepts", summary: "How to cover every payment outcome, make tests repeatable, handle timeouts and run the same checks in CI.", markdown: `Testing a payments integration is different from testing most software, because the same request can end in many ways and some of them are slow or uncertain. This guide gives a practical approach.
+
+## Cover every outcome
+
+A good suite has at least these cases: approved, declined, insufficient funds, expired card, timeout with unknown outcome, a payment that needs extra authentication, a refund, a partial refund, a refund that is too large, and a repeated request. The decline and status codes page lists each code and how to trigger it.
+
+## Cause outcomes on demand
+
+In the Zanboxx sandbox you can choose the outcome by test card, by scenario name, or by the cents of the amount with the amount scenario. Using the amount keeps tests readable: a test that charges 10.51 and expects insufficient funds explains itself.
+
+## Make tests repeatable
+
+Each request needs a fresh request id, because a reused id is rejected as a duplicate. Put a unique value in every id. Never rely on data left by another test, and keep each test about one behaviour.
+
+## Expect the right things
+
+For each call check the HTTP status and a few key fields, such as the status code and the state. Checking too much makes tests brittle; checking too little hides bugs. Keep a value such as the transaction id to use in the next step.
+
+## Handle timeouts properly
+
+A timeout means the outcome is unknown. A test for it should wait for the webhook or poll the payment, then check the final state. Do not retry with a new request id.
+
+## Run the same checks in CI
+
+Saved scenarios can be run from the command line with your test key as a secret. A non-zero exit code fails the build, so a change that breaks refunds is caught before release.
+
+## Practise
+
+Open the Saved scenarios lab, add the starter scenarios and run them. Then edit one so that it expects the wrong code and read the report. The Testing a payments API course covers the same ideas in order. See also [Idempotency and safe retries](/knowledge/idempotency-and-retries).` });
+
 pages.forEach((p, i) => { p.order = i; });
 const bySlug = Object.fromEntries(pages.map((p) => [p.slug, p]));
 module.exports = { pages, bySlug, TERMS };

@@ -58,7 +58,7 @@ const PAGES = {}, ASSETS = {};
   const idx = read("index.html");
   if (idx) {
     const bar = SITEUI.nav("labs"), css = ".sitebar{background:var(--term);color:var(--term-ink);font-size:14px}.sitebar .wrap{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:center;padding-top:8px;padding-bottom:8px;max-width:none;margin:0}.sitebar a{color:var(--term-mute);text-decoration:none;padding:2px 0}.sitebar a:hover,.sitebar a[aria-current]{color:#fff}.sitebar a[aria-current]{border-bottom:2px solid var(--sun)}.sitebar .sb-brand{color:#fff;font-weight:700;display:flex;gap:6px;align-items:center;margin-right:8px}.morelabs{display:flex;gap:18px;align-items:center;overflow-x:auto;white-space:nowrap;padding:8px clamp(16px,4vw,32px);font-size:14px;scrollbar-width:thin;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.morelabs a{flex:none}.morelabs span{flex:none;color:var(--muted,#555)}";
-    const labs = idx.replace("</style>", css + "</style>").replace("<body>", "<body>" + bar + '<div class="morelabs" aria-label="More labs"><span>More labs:</span> <a href="/labs/all"><b>All labs</b></a> <a href="/labs/3ds"><b>3DS Assurance</b></a> <a href="/labs/types">Transaction types</a> <a href="/labs/account">Card account lifecycle</a> <a href="/labs/payouts">Payouts</a> <a href="/labs/bnpl">Buy now, pay later</a> <a href="/labs/crypto">Cryptography</a> <a href="/labs/merchant-risk">Merchant risk</a> <a href="/labs/data">Practice datasets</a> <a href="/labs/hce">Cloud payments</a> <a href="/labs/messages">Messaging explorer</a> · <a href="/labs/encoding">Bits and hex</a> · <a href="/labs/tlv">TLV decoder</a> <a href="/labs/risk">Risk engine</a> <a href="/labs/controls">Card controls and idempotency</a> <a href="/labs/tokens">Tokenization</a> <a href="/labs/agents">Agent payments</a> <a href="/labs/acquiring">POS acquiring and certification</a> <a href="/labs/issuer">Wallet provisioning, issuer view</a> <a href="/labs/terminal">Terminal messaging</a> <a href="/labs/fees">Fees</a> <a href="/labs/clearing">Clearing and reconciliation</a> <a href="/labs/qr">QR payments</a> <a href="/labs/transfers">Account-to-account transfers</a> <a href="/labs/ussd">USSD mobile money</a> <a href="/labs/kpis">Payment KPIs</a> <a href="/labs/evidence">Dispute evidence pack</a></div>');
+    const labs = idx.replace("</style>", css + "</style>").replace("<body>", "<body>" + bar + '<div class="morelabs" aria-label="More labs"><span>More labs:</span> <a href="/labs/all"><b>All labs</b></a> <a href="/labs/3ds"><b>3DS Assurance</b></a> <a href="/labs/types">Transaction types</a> <a href="/labs/account">Card account lifecycle</a> <a href="/labs/payouts">Payouts</a> <a href="/labs/bnpl">Buy now, pay later</a> <a href="/labs/crypto">Cryptography</a> <a href="/labs/merchant-risk">Merchant risk</a> <a href="/labs/data">Practice datasets</a> <a href="/labs/hce">Cloud payments</a> <a href="/labs/messages">Messaging explorer</a> · <a href="/labs/encoding">Bits and hex</a> · <a href="/labs/tlv">TLV decoder</a> · <a href="/labs/scenarios">Saved scenarios</a> · <a href="/decline-codes">Decline codes</a> <a href="/labs/risk">Risk engine</a> <a href="/labs/controls">Card controls and idempotency</a> <a href="/labs/tokens">Tokenization</a> <a href="/labs/agents">Agent payments</a> <a href="/labs/acquiring">POS acquiring and certification</a> <a href="/labs/issuer">Wallet provisioning, issuer view</a> <a href="/labs/terminal">Terminal messaging</a> <a href="/labs/fees">Fees</a> <a href="/labs/clearing">Clearing and reconciliation</a> <a href="/labs/qr">QR payments</a> <a href="/labs/transfers">Account-to-account transfers</a> <a href="/labs/ussd">USSD mobile money</a> <a href="/labs/kpis">Payment KPIs</a> <a href="/labs/evidence">Dispute evidence pack</a></div>');
     PAGES["/labs"] = PAGES["/labs/"] = { body: Buffer.from(labs), script: true };
     PAGES["/index.html"] = PAGES["/labs"];
   }
@@ -89,7 +89,9 @@ const TYPES = {
 };
 const FOLLOW = ["capture-authorization", "refund", "void"], PAY = ["purchase", "debit", "capture-authorization"];
 const CURRENCIES = ["EUR", "USD", "GBP"];
-const SCENARIOS = ["auto", "approve", "decline", "timeout", "3ds"];
+const SCENARIOS = ["auto", "approve", "decline", "timeout", "3ds", "amount"];
+// scenario "amount": the cents of the amount choose the outcome (for example 10.51 is insufficient funds). Anything else approves.
+const AMOUNT_OUTCOMES = { 2: "decline", 14: "invalid_card", 40: "timeout", 51: "nsf", 54: "expired", 33: "3ds", 31: "3ds_Y", 32: "3ds_N", 34: "3ds_A", 36: "3ds_U", 37: "3ds_R" };
 const CARDS = {
   "4111111111111111": "approve", "4000000000000002": "decline", "4000000000009995": "nsf",
   "4000000000000069": "expired", "4000000000000408": "timeout",
@@ -473,6 +475,11 @@ function createPaymentInner(acc, b, meta) {
   let outcome = scenario;
   if (scenario === "auto") outcome = parent || b.method !== "card" || mit ? "approve" : CARDS[card] || (scheme && !SCH.luhn(card) ? "invalid_card" : "decline");
 
+  if (scenario === "amount") {
+    (acc.apitest = acc.apitest || { did: {}, scenarios: [] }).did.magic_amount = true;
+    outcome = parent ? "approve" : AMOUNT_OUTCOMES[Math.round(amount * 100) % 100] || "approve";
+    if (outcome.startsWith("3ds") && !(b.method === "card" && ["purchase", "authorization"].includes(type))) outcome = "approve";
+  }
   const hit = matchScript(acc, { amount, currency, method: b.method, type, scheme, initiator });
   let latency_ms = 0, hook = null;
   if (hit) {
