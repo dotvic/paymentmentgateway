@@ -23,6 +23,7 @@ module.exports = function ({ html, UI, esc }) {
       ["/labs/scenarios", "Saved scenarios", "Intermediate", "Save API test scenarios with expected results, run them, and run the same checks in CI.", "api-testing", "testing-a-payments-api-with-saved-scenarios"],
       ["/decline-codes", "Decline and status codes", "Beginner", "Every code the test API returns, with magic amounts and ways to trigger each one.", "api-testing", "testing-a-payments-api-with-saved-scenarios"],
       ["/labs/encoding", "Bits, bytes and hex", "Beginner", "Convert between text, hex, binary, packed decimal, ASCII and EBCDIC.", "bits-bytes-and-tlv", "bits-bytes-and-hex-for-payments"],
+      ["/labs/casebook", "Troubleshooting casebook", "Intermediate", "Read invented traces, work out what went wrong, and download a troubleshooting flowchart.", "troubleshooting-casebook", "troubleshooting-a-payment-step-by-step"],
       ["/labs/tlv", "TLV decoder", "Beginner", "Decode tag-length-value data into a tree and practise reading tags and lengths.", "bits-bytes-and-tlv", "bits-bytes-and-hex-for-payments"],
       ["/labs/messages", "Messaging explorer", "Intermediate", "Build and read card messages field by field, compare with XML-style documents and find the fault in broken messages.", "messaging-formats", "reading-card-messages-bitmaps-and-fields"],
       ["/labs/issuer", "Wallet provisioning, issuer view", "Advanced", "How an issuer decides whether to add a card to a phone.", "tokenization", "wallet-provisioning-issuer-view"],

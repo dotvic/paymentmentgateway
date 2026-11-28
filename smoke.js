@@ -1110,7 +1110,7 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
       // academy
       const acct = (await raw("POST", "/v1/accounts")).body.api_key, A = (m, p, b) => raw(m, p, b, acct);
       assert.equal((await raw("GET", "/v1/academy/progress")).status, 401);
-      assert.equal((await raw("GET", "/v1/academy/courses")).body.courses.length, 29);
+      assert.equal((await raw("GET", "/v1/academy/courses")).body.courses.length, 30);
       const crs = (await raw("GET", "/v1/academy/courses/card-payments")).body; assert.ok(crs.quiz.every((q) => Object.keys(q).sort().join() === "options,question"), "answer key never sent");
       for (let i = 0; i < 4; i++) assert.equal((await A("POST", `/v1/academy/courses/card-payments/lessons/${i}/complete`)).status, 200);
       assert.equal((await A("POST", "/v1/academy/courses/card-payments/lessons/9/complete")).status, 404);
@@ -1461,6 +1461,31 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
         assert.equal((await S("DELETE", `/v1/scenarios/${list[3].id}`)).status, 200); const S2 = await fresh(); for (let i = 0; i < 10; i++) assert.equal((await S2("POST", "/v1/scenarios", { name: "n" + i, steps: [{ method: "GET", path: "/v1/usage" }] })).status, 201); assert.equal((await S2("POST", "/v1/scenarios", { name: "over", steps: [{ method: "GET", path: "/v1/usage" }] })).status, 409);
         await S("POST", "/v1/payments", { request_id: "mg1", method: "card", transaction_type: "purchase", amount: 10.51, currency: "EUR", scenario: "amount" });
         const ck = await S("POST", "/v1/academy/courses/api-testing/tasks/check"); assert.equal(ck.body.tasks_done, 5, JSON.stringify(ck.body));
+      }
+      { // Troubleshooting casebook
+        const K = await fresh();
+        const flow = await fetch(BASE + "/casebook/flowchart.svg"); assert.equal(flow.status, 200); assert.ok((flow.headers.get("content-type") || "").includes("image/svg+xml")); const svg = await flow.text(); assert.ok(svg.includes("<svg") && svg.includes("Troubleshooting flowchart") && svg.includes("8. Act and write it down"));
+        assert.equal((await fetch(BASE + "/v1/casebook")).status, 401);
+        const real = {};
+        for (const d of ["a", "b", "c", "d"]) {
+          const g = await K("GET", "/v1/casebook?deck=" + d); assert.equal(g.status, 200); assert.equal(g.body.cases.length, 6); assert.equal(g.body.decks.length, 4);
+          assert.ok(g.body.cases.every((c) => c.options.length === 4 && c.trace.length >= 2 && c.answer === undefined && c.why === undefined), "no answers leaked");
+          real[d] = g.body.cases;
+        }
+        assert.equal((await K("GET", "/v1/casebook?deck=z")).status, 404);
+        assert.equal((await K("POST", "/v1/casebook/check", { deck: "z", answers: {} })).status, 400);
+        const none = await K("POST", "/v1/casebook/check", { deck: "a", answers: {} }); assert.equal(none.body.correct, 0); assert.equal(none.body.passed, false);
+        // find the right answers by trying each option position for each case (separate account so the first one keeps its budget)
+        const K2 = await fresh(); const ans = {};
+        for (let pos = 0; pos < 4; pos++) {
+          const probe = {}; for (let i = 1; i <= 6; i++) probe[i] = pos;
+          const r = await K2("POST", "/v1/casebook/check", { deck: "a", answers: probe });
+          r.body.rows.forEach((w, i) => { if (w.correct) ans[i + 1] = pos; });
+        }
+        assert.equal(Object.keys(ans).length, 6, "every case has exactly one right option");
+        assert.ok(new Set(Object.values(ans)).size >= 3, "correct answer positions are varied");
+        const ok = await K("POST", "/v1/casebook/check", { deck: "a", answers: ans }); assert.equal(ok.body.correct, 6); assert.equal(ok.body.passed, true); assert.ok(ok.body.rows.every((w) => w.why && w.why.length > 20));
+        const ck = await K("POST", "/v1/academy/courses/troubleshooting-casebook/tasks/check"); assert.equal(ck.body.tasks_done, 3, JSON.stringify(ck.body));
       }
       { // Magic amounts and the code catalogue
         const C = await fresh(); const cat = await (await fetch(BASE + "/v1/codes")).json(); assert.ok(cat.codes.length > 25); assert.ok(cat.magic_amounts.length >= 10); assert.ok(cat.codes.every((c) => !("try" in c)));

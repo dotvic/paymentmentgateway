@@ -732,4 +732,27 @@ module.exports = [
       T("passed", "Get a scenario to pass.", "Run a starter scenario.", (a) => !!(a.apitest && a.apitest.did && a.apitest.did.passed)),
       T("failed", "See a failing scenario report.", "Edit a scenario to expect the wrong code, then run it.", (a) => !!(a.apitest && a.apitest.did && a.apitest.did.failed_seen)),
     ] },
+  { id: "troubleshooting-casebook", title: "Troubleshooting payments", level: "Intermediate", minutes: 40, summary: "A repeatable order for finding what went wrong in a payment: read the outcome, check timing, match ids, check data shape, keys and state, then act and record.",
+    lessons: [
+      { title: "Start with the symptom, not a theory", md: "When a payment misbehaves, the urge is to guess. Resist it. Write down the symptom in one line (customer charged twice, sale declined with no network, payout lower than expected) and collect the trace: the messages, their order and their times. Most problems are explained by one line in the trace that does not match what you assumed." },
+      { title: "Outcome and timing", md: "Read the result code first. Is it final (a decline that will not change), retryable, or unknown? A timeout is **unknown**, not failed: money may have moved. Answers that arrive after your timeout are still real, so never drop them; reverse or reconcile them.\n\nWhen you retry after a timeout, reuse the same request id so the other side can recognise a repeat." },
+      { title: "Ids, counters and ordering", md: "Many faults are two sides quoting different identifiers: a reversal that names the wrong original trace number, a request id reused for a different cart, a counter that does not go up. Compare the identifiers on both sides. Also assume events can arrive out of order, and decide by the event's own time or state, not by arrival." },
+      { title: "Data shape", md: "A message can be correct in meaning and still unreadable: a length prefix that counts the wrong bytes, a bitmap that announces a field that is not there, a fixed length field that is too short, ASCII read as EBCDIC, an amount shown with the wrong number of decimals, or a date in another time zone. The first parse error is often far from the real cause, so look backwards for the first byte that is off." },
+      { title: "Keys, proof and state", md: "Check key versions and counters when cryptographic checks fail across a group of cards. Check authentication results before blaming a dispute outcome: approval is not proof. Finally check state: a settled payment cannot be voided, a held amount is not paid out yet, and a dispute deadline is strict." },
+      { title: "Act and write it down", md: "Choose the smallest safe action: retry with the same id, reverse, refund or stop. Then record cause, fix and how you would spot it sooner next time. The casebook flowchart puts the eight steps on one page; download it and keep it near your desk." },
+    ],
+    quiz: [
+      Q("A request times out. What is the safe way to retry?", ["Use the same request id", "Use a new request id each time", "Retry only after a day", "Never retry"], 0, "The same id lets the other side return the original result instead of creating a second payment."),
+      Q("A response arrives after your timeout. What should you do?", ["Treat it as real and reverse or reconcile it", "Ignore it", "Charge the customer again", "Delete the order"], 0, "Late responses still mean money may have moved."),
+      Q("A reversal is rejected as having no matching original. What should you check first?", ["The trace number it quotes", "The currency", "The terminal colour", "The time of day"], 0, "A reversal must name the original exactly."),
+      Q("Digits show as unprintable symbols in the host log. Likely cause?", ["Character set mismatch", "Wrong amount", "Expired card", "Slow network"], 0, "ASCII bytes read as EBCDIC look like symbols."),
+      Q("Why can a settled payment not be voided?", ["Money has already moved, so a refund is needed", "Voids are disabled on weekends", "Settled payments are deleted", "It can always be voided"], 0, "A void cancels before money moves."),
+      Q("Which fact does an approval NOT prove?", ["That authentication was completed", "That an authorisation was granted", "That the amount was accepted", "That the host answered"], 0, "An approval and an authentication are different; only authentication moves liability."),
+    ],
+    tasks: [
+      T("open", "Check one deck of the casebook.", "Open the casebook, answer a deck and press Check answers.", (a) => !!(a.casebook && a.casebook.did && a.casebook.did.checked)),
+      T("deck", "Pass any deck.", "Five of six right passes a deck.", (a) => !!(a.casebook && a.casebook.did && (a.casebook.did.deck_a || a.casebook.did.deck_b || a.casebook.did.deck_c || a.casebook.did.deck_d))),
+      T("all", "Pass all four decks.", "Responses, chip, messages and settlement decks.", (a) => !!(a.casebook && a.casebook.did && a.casebook.did.deck_a && a.casebook.did.deck_b && a.casebook.did.deck_c && a.casebook.did.deck_d)),
+      T("perfect", "Get a perfect deck.", "All six cases right in one deck.", (a) => !!(a.casebook && a.casebook.did && a.casebook.did.perfect)),
+    ] },
 ];

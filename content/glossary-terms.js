@@ -416,4 +416,8 @@ module.exports = [
   ["Regression test", "A test that checks something that used to work still works after a change."],
   ["Flaky test", "A test that sometimes passes and sometimes fails without any change to the code."],
   ["Request identifier", "A unique value sent with a request so a repeat of the same request can be recognised and rejected."],
+  ["Trace", "A short record of the messages and events around one problem, in order and with times, used to work out what went wrong."],
+  ["Late response", "An answer that arrives after the sender stopped waiting. It may still mean money moved, so it should be reversed or reconciled, not ignored."],
+  ["Replay", "Sending the same transaction data again. Hosts spot it because a real card's counter always moves forward."],
+  ["Root cause", "The underlying reason a problem happened, as opposed to the first error message you noticed."],
 ];

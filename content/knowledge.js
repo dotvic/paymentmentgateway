@@ -1759,6 +1759,31 @@ Saved scenarios can be run from the command line with your test key as a secret.
 
 Open the Saved scenarios lab, add the starter scenarios and run them. Then edit one so that it expects the wrong code and read the report. The Testing a payments API course covers the same ideas in order. See also [Idempotency and safe retries](/knowledge/idempotency-and-retries).` });
 
+pages.push({ slug: "troubleshooting-a-payment-step-by-step", title: "Troubleshooting a payment step by step", category: "Concepts", summary: "A repeatable order for finding what went wrong: outcome, timing, ids, data shape, keys, state, then act and record.", markdown: `When a payment misbehaves, work through the same eight questions in the same order. The order matters: the cheap checks come first.
+
+## 1. Name the message
+Which message failed, and in which direction: request, response, reversal or notification? Write the symptom in one line.
+
+## 2. Read the outcome
+Look up the result code. Decide whether it is final, retryable or unknown. A decline for insufficient funds will not change in a minute, so retrying it only adds load.
+
+## 3. Check the timing
+A timeout means unknown, not failed. A response that arrives after your timeout may still mean money moved, so reverse it or reconcile it. Retry with the same request id.
+
+## 4. Match ids and counters
+Compare the identifiers each side quotes: request id, trace number, counters. A reversal that names the wrong original is rejected. A counter that does not go up looks like a replay. Webhooks can arrive out of order, so decide by the event's own time.
+
+## 5. Check the data shape
+Look at the length prefix, the bitmap against the fields present, fixed length fields, the character set, the currency's decimal places and the time zone of every timestamp.
+
+## 6. Check keys and proof
+When checks fail for a whole group of cards, suspect a key version change. For disputes, check whether authentication was completed. An approval is not proof of authentication.
+
+## 7. Check the state
+Is the payment authorised, settled, voided or disputed? A settled payment needs a refund, a held amount is not yet paid out, and a dispute deadline is strict.
+
+## 8. Act and write it down
+Pick the smallest safe action and record the cause and the fix. Practise on the [casebook](/labs/casebook) and download the one page flowchart.` });
 pages.forEach((p, i) => { p.order = i; });
 const bySlug = Object.fromEntries(pages.map((p) => [p.slug, p]));
 module.exports = { pages, bySlug, TERMS };
