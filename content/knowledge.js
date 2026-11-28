@@ -1696,6 +1696,39 @@ Log the raw message and the parsed form so support can compare them. Mask the ca
 
 The Messaging explorer builds and reads messages in a simplified teaching profile and offers eight broken messages to diagnose. The Card messaging formats course covers the same ground in order. Related: [Terminal messages, reversals and batches](/knowledge/terminal-messages-and-batches).` });
 
+pages.push({ slug: "bits-bytes-and-hex-for-payments", title: "Bits, bytes and hex for payments", category: "Concepts", summary: "The byte-level reading skills behind raw payment messages: hex, packed decimal, ASCII and EBCDIC, bitmaps and tag-length-value.", markdown: `Almost every payment fault that looks mysterious comes down to bytes being read the wrong way. This guide gives the reading skills you need before opening a raw message.
+
+## Hex is a way to write bytes
+
+A byte is eight bits. Two hex digits write one byte, from 00 to FF. Each hex digit is four bits, so you can convert by eye: 5 is 0101 and A is 1010, which makes 5A equal to 01011010.
+
+## Packed decimal
+
+When a field holds digits, each digit fits in four bits. Packed decimal stores two digits per byte, so 12 50 means 1250 and a 16-digit number needs eight bytes. If a byte holds a hex digit above 9, it is not valid packed decimal.
+
+## Characters
+
+ASCII and EBCDIC are two tables that map bytes to characters. The digit 1 is 31 in ASCII and F1 in EBCDIC. If text appears as nonsense between two systems, check the character set at each end.
+
+## Bitmaps
+
+A bitmap says which numbered fields are present. Write the hex as bits, then read from the left. C0 is 11000000, so the first two fields are present.
+
+## Tag-length-value
+
+Many chip and terminal exchanges use elements made of a tag, a length and a value. If the length byte is 81, the real length is in the next byte. Some elements are constructed, which means their value is more elements. Decode from the outside in, and check that every length matches the bytes that remain.
+
+## Common mistakes
+
+- Reading a length as decimal when it is hex.
+- Forgetting a padding digit in packed decimal.
+- Mixing up the byte order of a multi-byte number.
+- Assuming text is ASCII when the host sends EBCDIC.
+
+## Practise
+
+The Bits, bytes and hex lab converts between all of these, and the TLV decoder draws elements as a tree. The Bits, bytes and TLV course walks through them in order. Next, read a whole message in the [Messaging explorer](/labs/messages).` });
+
 pages.forEach((p, i) => { p.order = i; });
 const bySlug = Object.fromEntries(pages.map((p) => [p.slug, p]));
 module.exports = { pages, bySlug, TERMS };

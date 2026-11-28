@@ -510,6 +510,7 @@ curl -X POST <span class="base"></span>/v1/payments \
 curl -X POST <span class="base"></span>/v1/payments/tx_.../3ds \
   -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
   -d '{"result":"approve"}'</pre>
+  <p class="sub" style="margin-top:12px">Download the API description: <a href="/openapi.json">OpenAPI file</a> or the <a href="/postman.json">Postman collection</a> (set the <code class="mono">apiKey</code> variable to your test key).</p>
   <p class="note">Methods: card, paypal, ideal, sepa. Transaction types: purchase or debit, authorization, capture-authorization, refund, void. Currencies: EUR, USD, GBP. Optional <code class="mono">scenario</code>: auto, approve, decline, timeout, 3ds.</p>
 </section>
 

@@ -403,4 +403,12 @@ module.exports = [
   ["Variable-length field", "A field that begins with a short length prefix telling the reader how many characters to take."],
   ["Minor units", "The smallest unit of a currency, such as cents, used to carry amounts without a decimal point."],
   ["Message mapping", "The table that says how fields in one message format correspond to elements in another."],
+  ["Byte", "Eight bits, usually written as two hexadecimal digits from 00 to FF."],
+  ["Hexadecimal", "A base-16 way of writing numbers using 0 to 9 and A to F; each hex digit is four bits."],
+  ["Packed decimal (BCD)", "A way of storing decimal digits two to a byte, four bits per digit."],
+  ["ASCII", "A character set where each character has a number, for example the digit 1 is hex 31."],
+  ["EBCDIC", "An older character set still used by some large hosts, where the digit 1 is hex F1."],
+  ["Big-endian", "Writing the most significant byte of a number first."],
+  ["Tag-length-value (TLV)", "A data layout in which each element has a tag naming it, a length, then the value."],
+  ["Constructed element", "A tag-length-value element whose value is made of other elements."],
 ];
