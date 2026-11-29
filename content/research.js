@@ -246,4 +246,104 @@ Paying later is still paying. It is a loan, even if it looks like a shopping but
 ## Try it
 
 Play with a pretend plan in the [Payment Labs](/labs) and read the [BNPL guide](/knowledge).` },
+  { slug: "interchange-explained-who-gets-the-small-cut", title: "Interchange explained: who gets the small cut", published_at: "2026-11-30T09:00:00Z", tags: ["explained simply", "fees"], summary: "When a shop takes a card, a few helpers each take a tiny slice. Here is who and why.",
+    markdown: `## The 100 coin cake
+
+You buy a cake for 100 coins with a card. The shop does not receive all 100. A small part goes to the helpers who made the payment possible.
+
+## Three slices
+
+1. **Your bank's slice** (the issuer). It takes the risk that you do not pay, runs the card and pays for fraud checks. This slice is called **interchange**, and it is usually the biggest.
+2. **The card network's slice.** The network owns the roads that messages travel on. It charges a very small fee for every payment.
+3. **The shop's bank's slice** (the acquirer, or its payment company). It runs the terminal or website connection and settles the money. This is its **margin**.
+
+## What the shop sees
+
+Often the shop sees only one number, for example *2 percent*. Inside it are all three slices. Some providers show them separately, which is called **interchange plus** pricing.
+
+## Why do fees differ?
+
+A card in the same country, a debit card, a card used with a chip, or a card entered online can each cost a different amount. Riskier ways of paying usually cost more.
+
+## Try it
+
+Look at the fee line in a pretend payout in the [Payment Labs](/labs) and read the [settlement report article](/intelligence/reading-a-settlement-report).` },
+  { slug: "refund-or-void-explained-cancelling-a-toy-order", title: "Refund or void? Cancelling a toy order", published_at: "2026-11-30T10:00:00Z", tags: ["explained simply", "payments"], summary: "A void stops a payment before money moves. A refund gives money back after it moved.",
+    markdown: `## Two ways to undo
+
+You ordered a toy and changed your mind. The shop can undo the payment in two ways, and which one depends on timing.
+
+## Void: stop it before the truck leaves
+
+Until the end of the day, the payment is only a *promise*, as when you ask a friend to save you a seat. The shop can cancel the promise. No money moved, so nothing needs to move back. This is a **void**.
+
+## Refund: send it back after the truck left
+
+Once the day's batch has been settled, the money really moved to the shop. To undo it, the shop sends money back. This is a **refund**, and it is a new movement of money. It can take a few days to show on your statement.
+
+## Why does it matter?
+
+- A void is quick and usually leaves no trace on your account, apart from a short hold.
+- A refund can take days and may leave the original fee with the shop.
+- A settled payment cannot be voided. The system will say no and you must refund.
+
+## Try it
+
+Void one pretend payment and refund another in the [Payment Labs](/labs), then try the void-after-settlement case in the [casebook](/labs/casebook).` },
+  { slug: "what-is-an-api-explained-the-restaurant-menu", title: "What is an API? The restaurant menu", published_at: "2026-11-30T11:00:00Z", tags: ["explained simply", "developers"], summary: "An API is a menu: it lists what you can ask for and the kitchen does the rest.",
+    markdown: `## A restaurant
+
+At a restaurant you do not walk into the kitchen. You read a **menu**, pick something and tell the waiter. The kitchen cooks and the waiter brings back your food, or says *sorry, we are out of that*.
+
+## An API works the same way
+
+A payment system is the kitchen. An **API** is the menu and the waiter:
+
+- The **menu** lists what you may ask for: *create a payment, look up a payment, give a refund*.
+- Your **order** is a request, with the details the kitchen needs: how much, which currency, which card.
+- The **answer** comes back as a short message: *done*, or *not done, and why*.
+
+## Why a menu helps
+
+Everyone asks in the same way, so a shop, an app or a robot can all use the same kitchen without knowing how it works inside.
+
+## Keys
+
+The kitchen only serves people it knows. An **API key** is like a membership card that says who is ordering.
+
+## Careful with repeats
+
+If the waiter does not answer, ordering again may get you two meals. Payment systems have a way to say *this is the same order*, called a **request id**.
+
+## Try it
+
+Make a test key and send your first request in the [Payment Labs](/labs), and read the [API docs](/openapi.json) or the [decline codes](/decline-codes).` },
+  { slug: "agentic-payments-explained-a-robot-that-shops-for-you", title: "Agentic payments: a robot that shops for you", published_at: "2026-11-30T12:00:00Z", tags: ["explained simply", "ai"], summary: "What if an AI helper could buy things for you? Fun idea, but it needs careful rules.",
+    markdown: `## A helper that can shop
+
+Imagine a helper robot. You say *buy me soap, the same kind as last time, and keep it under 10 coins*. It finds the soap and pays. That is an **agentic payment**: payment made by a software agent acting on someone's behalf.
+
+## What could go wrong?
+
+A robot is fast and does exactly what it thinks it was told. So people worry about:
+
+- **Mistakes.** It buys 20 soaps because it misread the plan.
+- **Tricks.** A web page hides a sneaky message that tells the robot to spend more.
+- **Whose fault?** If something goes wrong, who pays: you, the shop, the robot's maker?
+- **Proof.** The shop and the bank need to know that you really allowed this purchase.
+
+## The ideas that keep it safe
+
+- **Small allowance.** The robot gets a limited-use stand-in for your card, with a spending cap, an expiry and a list of allowed shops, instead of your real card.
+- **Ask first for big things.** Anything above a limit goes back to you for a tap of approval, like the grown-up check.
+- **A clear receipt.** Every purchase records what was asked, what was bought and who approved it, so a dispute can be sorted out.
+- **A stop button.** You can take the allowance away at any time.
+
+## Still being worked out
+
+This area is new. Banks, card systems and shops are still deciding the rules, so details may change. The safe ideas above are the same ones used for [limited-use keys](/knowledge/hce-wallets-limited-use-keys) and [3-D Secure](/intelligence/3d-secure-explained-the-grown-up-check).
+
+## Try it
+
+Practise with limited-use keys in the [cloud payments lab](/labs/hce), where a key works only a few times and then stops.` },
 ];
