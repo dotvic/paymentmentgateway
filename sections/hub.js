@@ -24,6 +24,8 @@ module.exports = function ({ html, UI, esc }) {
       ["/decline-codes", "Decline and status codes", "Beginner", "Every code the test API returns, with magic amounts and ways to trigger each one.", "api-testing", "testing-a-payments-api-with-saved-scenarios"],
       ["/labs/encoding", "Bits, bytes and hex", "Beginner", "Convert between text, hex, binary, packed decimal, ASCII and EBCDIC.", "bits-bytes-and-tlv", "bits-bytes-and-hex-for-payments"],
       ["/labs/clock", "Test clock", "Intermediate", "Move your test account forward in time to see dispute deadlines, reviews and settlement days arrive.", "disputes", "chargeback-defence-and-evidence"],
+      ["/labs/statusbits", "Status bits", "Intermediate", "Read an invented two byte check word flag by flag and see what a simple rule decides.", "chip-data-bits-and-requests", "reading-status-bits-and-building-requests"],
+      ["/labs/builder", "Request builder", "Intermediate", "Build tag, length, value data by hand, the reverse of the TLV decoder.", "chip-data-bits-and-requests", "reading-status-bits-and-building-requests"],
       ["/labs/casebook", "Troubleshooting casebook", "Intermediate", "Read invented traces, work out what went wrong, and download a troubleshooting flowchart.", "troubleshooting-casebook", "troubleshooting-a-payment-step-by-step"],
       ["/labs/tlv", "TLV decoder", "Beginner", "Decode tag-length-value data into a tree and practise reading tags and lengths.", "bits-bytes-and-tlv", "bits-bytes-and-hex-for-payments"],
       ["/labs/messages", "Messaging explorer", "Intermediate", "Build and read card messages field by field, compare with XML-style documents and find the fault in broken messages.", "messaging-formats", "reading-card-messages-bitmaps-and-fields"],

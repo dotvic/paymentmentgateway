@@ -1784,6 +1784,22 @@ Is the payment authorised, settled, voided or disputed? A settled payment needs 
 
 ## 8. Act and write it down
 Pick the smallest safe action and record the cause and the fix. Practise on the [casebook](/labs/casebook) and download the one page flowchart.` });
+pages.push({ slug: "reading-status-bits-and-building-requests", title: "Reading status bits and building requests", category: "Concepts", summary: "How a few bytes carry many yes or no facts, how a rule turns flags into a decision, and how to build tag, length, value data by hand.", markdown: `Chip systems report a lot of information in very few bytes. Two skills unlock most of it: reading a status word bit by bit, and building a request element by element.
+
+## One fact per bit
+A byte has eight bits and each bit can mean one thing. Write the word in binary, look up each bit that is set, and list the facts. Two bytes carry sixteen.
+
+## Flags are not decisions
+A rule turns flags into a decision, always in the same order: decline flags first, then flags that need an online check, then approval. When an online flag and a decline flag are both set, decline wins. Some flags are notes only. Try it in the [Status bits lab](/labs/statusbits), which uses an invented word and invented rule.
+
+## Tag, length, value
+Every element is a tag, a length and a value. Up to 127 bytes the length is one byte. Above that, a prefix byte says how many length bytes follow: 81 for one, 82 for two.
+
+## Building from the inside out
+For an element that contains others, encode the inner elements first, add their full sizes, then write the outer tag, length and content. Common mistakes are a wrong length, a wrong order, or a fixed size field that is too short. The [Request builder lab](/labs/builder) lets you build elements and shows the length bytes appear, then checks eight exercises.
+
+## Where this shows up
+Short fields, length prefixes and wrongly sized values are the same faults you see in the [messaging explorer](/labs/messages) and the [casebook](/labs/casebook). See also the [TLV decoder](/labs/tlv).` });
 pages.forEach((p, i) => { p.order = i; });
 const bySlug = Object.fromEntries(pages.map((p) => [p.slug, p]));
 module.exports = { pages, bySlug, TERMS };

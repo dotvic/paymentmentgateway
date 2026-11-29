@@ -755,4 +755,24 @@ module.exports = [
       T("all", "Pass all four decks.", "Responses, chip, messages and settlement decks.", (a) => !!(a.casebook && a.casebook.did && a.casebook.did.deck_a && a.casebook.did.deck_b && a.casebook.did.deck_c && a.casebook.did.deck_d)),
       T("perfect", "Get a perfect deck.", "All six cases right in one deck.", (a) => !!(a.casebook && a.casebook.did && a.casebook.did.perfect)),
     ] },
+  { id: "chip-data-bits-and-requests", title: "Chip data: status bits and requests", level: "Intermediate", minutes: 35, summary: "How chip systems pack many facts into a few bytes, how to read a status word bit by bit, and how to build a tag, length, value request by hand.",
+    lessons: [
+      { title: "One fact per bit", md: "A byte has eight bits, and each bit can carry one yes or no fact. Two bytes carry sixteen facts. Systems use this to report results compactly: *was the data checked, was the counter too high, did the proof fail*. To read such a word, write it in binary, then name each set bit from a table." },
+      { title: "From flags to a decision", md: "A flag by itself decides nothing. A rule reads the flags in a fixed order: **decline flags first**, then flags that require an online check, then approval. Order matters: a word with an online flag and a decline flag must decline. Notes-only flags change nothing but help people understand what happened." },
+      { title: "Tag, length, value", md: "Each element is a tag naming it, a length saying how many value bytes follow, then the value. Lengths up to 127 take one byte. Longer values start the length with a prefix byte (81 for one more byte, 82 for two) so the reader knows how many length bytes to read." },
+      { title: "Building a request", md: "To build a constructed element, encode the inner elements first, add up their full sizes (tag bytes, length bytes and value bytes), then write the outer tag, its length and the inner bytes. Most mistakes are wrong lengths, wrong order or a value that is not the fixed size the field needs." },
+    ],
+    quiz: [
+      Q("How many yes or no facts can two bytes carry?", ["16", "2", "8", "256"], 0, "Each of the 16 bits carries one fact."),
+      Q("A word has an online flag and a decline flag set. What should the rule decide?", ["Decline", "Go online", "Approve", "Ask again"], 0, "Decline flags are checked first."),
+      Q("What does a length field 81 82 mean?", ["Value is 130 bytes long", "Value is 81 bytes long", "Two elements follow", "The value is empty"], 0, "81 says one more length byte follows, and 82 hex is 130."),
+      Q("When building an element that contains others, what do you do first?", ["Encode the inner elements", "Write the outer length", "Pad with zeros", "Sort the tags"], 0, "You need the inner sizes to know the outer length."),
+      Q("A fixed 8 byte field receives 6 bytes. What happens to later fields?", ["They shift and are misread", "Nothing", "They are skipped", "The length grows"], 0, "Fixed means exactly that many bytes."),
+    ],
+    tasks: [
+      T("sused", "Decode a check word in the Status bits lab.", "Type four hex digits and see the flags.", (a) => !!(a.chipbits && a.chipbits.did && a.chipbits.did.status_used)),
+      T("spass", "Pass the Status bits quiz.", "6 of 8.", (a) => !!(a.chipbits && a.chipbits.did && a.chipbits.did.status_pass)),
+      T("bused", "Build an element in the Request builder.", "Add at least one element.", (a) => !!(a.chipbits && a.chipbits.did && a.chipbits.did.builder_used)),
+      T("bpass", "Pass the Request builder exercises.", "6 of 8.", (a) => !!(a.chipbits && a.chipbits.did && a.chipbits.did.builder_pass)),
+    ] },
 ];

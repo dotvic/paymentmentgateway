@@ -7,7 +7,7 @@ const WH_SECRET = "whsec_test_secret";
 const srv = spawn("node", ["server.js"], {
   env: {
     ...process.env, PORT, DATA_FILE: `/tmp/dryrun-test-${Date.now()}.json`, ALLOW_PRIVATE_WEBHOOKS: "1", RETRY_MS: "0,200", SETTLE_DELAY_MS: "300", DISPUTE_REVIEW_DELAY_MS: "300",
-    SIGNUPS_PER_HOUR: "80", MAIL_IP_PER_HOUR: "100", EMAIL_API_KEY: "re_test", EMAIL_FROM: "Zanboxx <login@example.test>", EMAIL_API_BASE: `http://127.0.0.1:${MAIL_PORT}`,
+    SIGNUPS_PER_HOUR: "100", MAIL_IP_PER_HOUR: "100", EMAIL_API_KEY: "re_test", EMAIL_FROM: "Zanboxx <login@example.test>", EMAIL_API_BASE: `http://127.0.0.1:${MAIL_PORT}`,
     ADMIN_TOKEN: "admsmoke", ELEVENLABS_API_KEY: "el-mock", ELEVENLABS_API_BASE: `http://127.0.0.1:${AI_PORT}`, AUDIO_DIR: `/tmp/zanboxx-audio-${Date.now()}`, STRIPE_SECRET_KEY: "sk_test_mock", STRIPE_PRICE_ID: "price_test_1", STRIPE_WEBHOOK_SECRET: WH_SECRET, ANTHROPIC_API_KEY: "sk-ant-mock", ANTHROPIC_API_BASE: `http://127.0.0.1:${AI_PORT}`, TUTOR_MODEL: "mock-model",
     STRIPE_API_BASE: `http://127.0.0.1:${STRIPE_PORT}`, PUBLIC_URL: "https://example.test", PRO_PRICE_LABEL: "EUR 19 per month",
     OPERATOR_NAME: "Test Operator Ltd", OPERATOR_ADDRESS: "1 Test Street", CONTACT_EMAIL: "legal@example.test",
@@ -1110,7 +1110,7 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
       // academy
       const acct = (await raw("POST", "/v1/accounts")).body.api_key, A = (m, p, b) => raw(m, p, b, acct);
       assert.equal((await raw("GET", "/v1/academy/progress")).status, 401);
-      assert.equal((await raw("GET", "/v1/academy/courses")).body.courses.length, 30);
+      assert.equal((await raw("GET", "/v1/academy/courses")).body.courses.length, 31);
       const crs = (await raw("GET", "/v1/academy/courses/card-payments")).body; assert.ok(crs.quiz.every((q) => Object.keys(q).sort().join() === "options,question"), "answer key never sent");
       for (let i = 0; i < 4; i++) assert.equal((await A("POST", `/v1/academy/courses/card-payments/lessons/${i}/complete`)).status, 200);
       assert.equal((await A("POST", "/v1/academy/courses/card-payments/lessons/9/complete")).status, 404);
@@ -1480,6 +1480,23 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
         const rs = await C("POST", "/v1/clock/reset"); assert.equal(rs.status, 200); assert.equal(rs.body.offset_seconds, 0);
         const lab = await fetch(BASE + "/labs/clock"); assert.equal(lab.status, 200); assert.ok((await lab.text()).includes("Test clock"));
         const spec = await (await fetch(BASE + "/openapi.json")).json(); assert.ok(spec.paths["/v1/clock/advance"] && spec.paths["/v1/clock"]);
+      }
+      { // Status bits and request builder
+        const S = await fresh();
+        assert.equal((await fetch(BASE + "/v1/chipbits/status/questions")).status, 401);
+        for (const pth of ["/labs/statusbits", "/labs/builder"]) assert.equal((await fetch(BASE + pth)).status, 200);
+        const sq = await S("GET", "/v1/chipbits/status/questions"); assert.equal(sq.body.questions.length, 8); assert.ok(sq.body.questions.every((x) => x.options.length === 4 && x.a === undefined));
+        const bq = await S("GET", "/v1/chipbits/builder/questions"); assert.equal(bq.body.questions.length, 8);
+        assert.equal((await S("POST", "/v1/chipbits/used", { lab: "nope" })).status, 400);
+        assert.equal((await S("POST", "/v1/chipbits/used", { lab: "status" })).status, 200); assert.equal((await S("POST", "/v1/chipbits/used", { lab: "builder" })).status, 200);
+        const S2 = await fresh(), ans = {};
+        for (let pos = 0; pos < 4; pos++) { const probe = {}; for (let i = 1; i <= 8; i++) probe[i] = pos; const r = await S2("POST", "/v1/chipbits/status/check", { answers: probe }); r.body.rows.forEach((w, i) => { if (w.correct) ans[i + 1] = pos; }); }
+        assert.equal(Object.keys(ans).length, 8); assert.ok(new Set(Object.values(ans)).size >= 3, "positions vary");
+        const sc = await S("POST", "/v1/chipbits/status/check", { answers: ans }); assert.equal(sc.body.correct, 8); assert.equal(sc.body.passed, true);
+        const wrong = await S("POST", "/v1/chipbits/builder/check", { answers: { 1: "nope", 2: "DF 05 02 00 17" } }); assert.equal(wrong.body.correct, 1); assert.equal(wrong.body.rows[0].expected, "DF02020978"); assert.equal(wrong.body.rows[1].correct, true, "spaces and case ignored");
+        const good = { 1: "DF02020978", 2: "DF05020017", 3: "DF04085445524D30303432", 4: "DF0106000000001250", 5: "DF0303261128", 6: "8182", 7: "E10EDF0106000000002500DF02020978", 8: "E113DF0106000000000310DF02020978DF05020005" };
+        const bc = await S("POST", "/v1/chipbits/builder/check", { answers: good }); assert.equal(bc.body.correct, 8, JSON.stringify(bc.body.rows.map((r) => r.expected)));
+        const ck = await S("POST", "/v1/academy/courses/chip-data-bits-and-requests/tasks/check"); assert.equal(ck.body.tasks_done, 4, JSON.stringify(ck.body));
       }
       { // Troubleshooting casebook
         const K = await fresh();

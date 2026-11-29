@@ -421,4 +421,10 @@ module.exports = [
   ["Replay", "Sending the same transaction data again. Hosts spot it because a real card's counter always moves forward."],
   ["Root cause", "The underlying reason a problem happened, as opposed to the first error message you noticed."],
   ["Test clock", "A sandbox control that moves your account forward in time so deadlines, reviews and settlement days can be tested in seconds instead of days."],
+  ["Check word", "A small group of bytes in which each bit stands for one yes or no fact about a transaction, such as whether data was checked or a counter was too high."],
+  ["Flag", "A single bit that is set or not set to record one fact."],
+  ["Bit mask", "A pattern of bits used to test or select particular flags in a byte with a bitwise AND."],
+  ["Length prefix byte", "A first length byte such as 81 or 82 that says how many further bytes hold the real length, used when a value is longer than 127 bytes."],
+  ["Constructed element", "A tag, length, value element whose value is itself made of other elements."],
+  ["Fixed length field", "A field that must always occupy exactly the same number of bytes, padded if the real value is shorter."],
 ];
