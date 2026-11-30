@@ -751,8 +751,8 @@ module.exports = [
     ],
     tasks: [
       T("open", "Check one deck of the casebook.", "Open the casebook, answer a deck and press Check answers.", (a) => !!(a.casebook && a.casebook.did && a.casebook.did.checked)),
-      T("deck", "Pass any deck.", "Five of six right passes a deck.", (a) => !!(a.casebook && a.casebook.did && (a.casebook.did.deck_a || a.casebook.did.deck_b || a.casebook.did.deck_c || a.casebook.did.deck_d))),
-      T("all", "Pass all four decks.", "Responses, chip, messages and settlement decks.", (a) => !!(a.casebook && a.casebook.did && a.casebook.did.deck_a && a.casebook.did.deck_b && a.casebook.did.deck_c && a.casebook.did.deck_d)),
+      T("deck", "Pass any deck.", "Five of six right passes a deck.", (a) => !!(a.casebook && a.casebook.did && (a.casebook.did.deck_a || a.casebook.did.deck_b || a.casebook.did.deck_c || a.casebook.did.deck_d || a.casebook.did.deck_e))),
+      T("all", "Pass all five decks.", "Responses, chip, messages, settlement and PIN decks.", (a) => !!(a.casebook && a.casebook.did && a.casebook.did.deck_a && a.casebook.did.deck_b && a.casebook.did.deck_c && a.casebook.did.deck_d && a.casebook.did.deck_e)),
       T("perfect", "Get a perfect deck.", "All six cases right in one deck.", (a) => !!(a.casebook && a.casebook.did && a.casebook.did.perfect)),
     ] },
   { id: "chip-data-bits-and-requests", title: "Chip data: status bits and requests", level: "Intermediate", minutes: 35, summary: "How chip systems pack many facts into a few bytes, how to read a status word bit by bit, and how to build a tag, length, value request by hand.",
@@ -774,5 +774,25 @@ module.exports = [
       T("spass", "Pass the Status bits quiz.", "6 of 8.", (a) => !!(a.chipbits && a.chipbits.did && a.chipbits.did.status_pass)),
       T("bused", "Build an element in the Request builder.", "Add at least one element.", (a) => !!(a.chipbits && a.chipbits.did && a.chipbits.did.builder_used)),
       T("bpass", "Pass the Request builder exercises.", "6 of 8.", (a) => !!(a.chipbits && a.chipbits.did && a.chipbits.did.builder_pass)),
+    ] },
+  { id: "pin-security-journey", title: "PIN security: block and offset", level: "Intermediate", minutes: 35, summary: "How a PIN is protected while it travels and while it is checked: the PIN block, hop-by-hop key changes, and the stored offset, with a toy model you can run.",
+    lessons: [
+      { title: "Two jobs, two tools", md: "A PIN has to be protected in two places. **In motion**, between keypad and bank, it is protected by the **PIN block**. **At rest**, when the bank needs to check it later, it is protected by how it is stored, for example with a **PIN offset**. They are not alternatives; they are used together." },
+      { title: "The PIN block", md: "The PIN is first arranged into a fixed-size block and mixed with part of the card number, so the same PIN looks different on every card. The block is then scrambled under a key. At every switch on the way the block is unscrambled and scrambled again under the next link's key, *inside secure hardware*. This is called translation. Each link has its own key, so one leaked key does not expose the others." },
+      { title: "The offset", md: "The bank's module works out a **natural PIN** from the card number and a secret key. The customer chooses their own PIN, and the bank stores only the **offset**: the difference between the two. To check a PIN the module pulls the PIN out of the block, works out the natural PIN again, applies the offset and compares. Nothing readable leaves the module. Different issuers use other methods too, such as stored verification values." },
+      { title: "What can still go wrong", md: "The offset is only as safe as the keys and the module. A thief with the table and free use of the module can guess quickly, so **try counters** and tight module controls matter. Counters must be kept once, where the PIN is checked. Key versions must match the offsets, offsets must be updated when a PIN changes, and a clear PIN must never reach a log." },
+    ],
+    quiz: [
+      Q("What does the PIN block protect?", ["The PIN while it travels", "The PIN while it is stored", "The card number", "The account balance"], 0, "The block is the in-transit protection."),
+      Q("Why is the card number mixed into the block?", ["So equal PINs look different on every card", "To make it shorter", "To count the digits", "To store it"], 0, "Otherwise equal PINs would give equal blocks."),
+      Q("What does an offset hold?", ["The difference between the chosen PIN and a derived natural PIN", "The encrypted PIN", "The card number", "A copy of the block"], 0, "It is a difference, not the PIN."),
+      Q("Where should the PIN counter be kept?", ["Once, where the PIN is checked", "Separately in every channel", "In the receipt", "On the terminal only"], 0, "Separate counters multiply the guesses."),
+      Q("A customer changes their PIN. What must the bank do?", ["Store a new offset", "Nothing", "Change the card number", "Delete the key"], 0, "The old offset would still point at the old PIN."),
+    ],
+    tasks: [
+      T("built", "Send a PIN through the toy journey.", "Issue a card and press Enter PIN in the PIN journey lab.", (a) => !!(a.pinlab && a.pinlab.did && a.pinlab.did.built)),
+      T("verified", "Get an approval.", "Type the right PIN.", (a) => !!(a.pinlab && a.pinlab.did && a.pinlab.did.verified)),
+      T("locked", "Block the PIN.", "Type a wrong PIN three times.", (a) => !!(a.pinlab && a.pinlab.did && a.pinlab.did.locked)),
+      T("pass", "Pass the PIN journey quiz.", "6 of 8.", (a) => !!(a.pinlab && a.pinlab.did && a.pinlab.did.pass)),
     ] },
 ];

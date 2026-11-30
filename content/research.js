@@ -346,4 +346,32 @@ This area is new. Banks, card systems and shops are still deciding the rules, so
 ## Try it
 
 Practise with limited-use keys in the [cloud payments lab](/labs/hce), where a key works only a few times and then stops.` },
+  { slug: "pin-safety-explained-the-sealed-envelope-and-the-locker-list", title: "PIN safety explained: the sealed envelope and the locker list", published_at: "2026-11-30T19:00:00Z", tags: ["explained simply", "security"], summary: "Your PIN is protected while it travels and while it is checked. Two ideas, one story.",
+    markdown: `## A PIN has two trips
+
+When you type your PIN, it makes two trips. First it travels from the keypad to your bank. Later, your bank has to check it. Each trip has its own protection.
+
+## Trip one: the sealed envelope
+
+The keypad does not send your PIN. It puts the PIN in a **sealed envelope**, called a **PIN block**. The envelope also has your card number mixed in, so two people with the same PIN have envelopes that look completely different.
+
+The envelope passes through several post offices. At each one, a locked room opens it, puts it in a *new* envelope with a *new* lock and sends it on. This is **translation**. No one post office has a key that works for the whole journey.
+
+## Trip two: the locker list
+
+Your bank does not keep your PIN in a drawer. A secure machine works out a **standard code** from your card number and a secret key. You picked your own code, so the bank writes down only *how far yours is from the standard one*. That note is the **offset**.
+
+Later the secure machine opens the envelope, works out the standard code again, adds the note and checks that it matches. It never tells anyone your PIN.
+
+## Not rivals, partners
+
+The envelope protects the journey. The note protects the filing cabinet. Banks use both, and secure machines do the sensitive parts.
+
+## Are they perfect?
+
+No. Someone who could use the secure machine as much as they liked could try many guesses. That is why your card is **blocked after three wrong tries**, and why that count must be kept in one place.
+
+## Try it
+
+Send a pretend PIN through a toy version in the [PIN journey lab](/labs/pin). It is a teaching toy, not a real scheme. The guide on [PIN block and PIN offset](/knowledge/pin-block-and-pin-offset-explained) has the grown-up version.` },
 ];

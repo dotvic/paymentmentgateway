@@ -427,4 +427,10 @@ module.exports = [
   ["Length prefix byte", "A first length byte such as 81 or 82 that says how many further bytes hold the real length, used when a value is longer than 127 bytes."],
   ["Constructed element", "A tag, length, value element whose value is itself made of other elements."],
   ["Fixed length field", "A field that must always occupy exactly the same number of bytes, padded if the real value is shorter."],
+  ["PIN block", "The fixed-size arrangement of a PIN, usually mixed with part of the card number and scrambled under a key, that carries the PIN through the network instead of the PIN itself."],
+  ["PIN translation", "Unscrambling a PIN block under one key and scrambling it again under the next link's key, done inside secure hardware."],
+  ["PIN offset", "A stored value giving the difference between the PIN a customer chose and a natural PIN derived from the card number and a secret key. It lets a bank verify a PIN without storing it."],
+  ["Natural PIN", "A PIN worked out by a secure module from the card number and a secret key, used as the starting point for an offset."],
+  ["Try counter", "A count of wrong PIN attempts. When it reaches the limit the PIN is blocked and needs the issuer to unblock it."],
+  ["PIN verification value", "A short value stored by the issuer, worked out from the card number and PIN with a secret key, used as another way to verify a PIN without storing it."],
 ];

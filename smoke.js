@@ -7,7 +7,7 @@ const WH_SECRET = "whsec_test_secret";
 const srv = spawn("node", ["server.js"], {
   env: {
     ...process.env, PORT, DATA_FILE: `/tmp/dryrun-test-${Date.now()}.json`, ALLOW_PRIVATE_WEBHOOKS: "1", RETRY_MS: "0,200", SETTLE_DELAY_MS: "300", DISPUTE_REVIEW_DELAY_MS: "300",
-    SIGNUPS_PER_HOUR: "100", MAIL_IP_PER_HOUR: "100", EMAIL_API_KEY: "re_test", EMAIL_FROM: "Zanboxx <login@example.test>", EMAIL_API_BASE: `http://127.0.0.1:${MAIL_PORT}`,
+    SIGNUPS_PER_HOUR: "120", MAIL_IP_PER_HOUR: "100", EMAIL_API_KEY: "re_test", EMAIL_FROM: "Zanboxx <login@example.test>", EMAIL_API_BASE: `http://127.0.0.1:${MAIL_PORT}`,
     ADMIN_TOKEN: "admsmoke", ELEVENLABS_API_KEY: "el-mock", ELEVENLABS_API_BASE: `http://127.0.0.1:${AI_PORT}`, AUDIO_DIR: `/tmp/zanboxx-audio-${Date.now()}`, STRIPE_SECRET_KEY: "sk_test_mock", STRIPE_PRICE_ID: "price_test_1", STRIPE_WEBHOOK_SECRET: WH_SECRET, ANTHROPIC_API_KEY: "sk-ant-mock", ANTHROPIC_API_BASE: `http://127.0.0.1:${AI_PORT}`, TUTOR_MODEL: "mock-model",
     STRIPE_API_BASE: `http://127.0.0.1:${STRIPE_PORT}`, PUBLIC_URL: "https://example.test", PRO_PRICE_LABEL: "EUR 19 per month",
     OPERATOR_NAME: "Test Operator Ltd", OPERATOR_ADDRESS: "1 Test Street", CONTACT_EMAIL: "legal@example.test",
@@ -1110,7 +1110,7 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
       // academy
       const acct = (await raw("POST", "/v1/accounts")).body.api_key, A = (m, p, b) => raw(m, p, b, acct);
       assert.equal((await raw("GET", "/v1/academy/progress")).status, 401);
-      assert.equal((await raw("GET", "/v1/academy/courses")).body.courses.length, 31);
+      assert.equal((await raw("GET", "/v1/academy/courses")).body.courses.length, 32);
       const crs = (await raw("GET", "/v1/academy/courses/card-payments")).body; assert.ok(crs.quiz.every((q) => Object.keys(q).sort().join() === "options,question"), "answer key never sent");
       for (let i = 0; i < 4; i++) assert.equal((await A("POST", `/v1/academy/courses/card-payments/lessons/${i}/complete`)).status, 200);
       assert.equal((await A("POST", "/v1/academy/courses/card-payments/lessons/9/complete")).status, 404);
@@ -1498,13 +1498,32 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
         const bc = await S("POST", "/v1/chipbits/builder/check", { answers: good }); assert.equal(bc.body.correct, 8, JSON.stringify(bc.body.rows.map((r) => r.expected)));
         const ck = await S("POST", "/v1/academy/courses/chip-data-bits-and-requests/tasks/check"); assert.equal(ck.body.tasks_done, 4, JSON.stringify(ck.body));
       }
+      { // PIN journey lab
+        const P = await fresh();
+        assert.equal((await fetch(BASE + "/v1/pinlab/questions")).status, 401);
+        const page = await fetch(BASE + "/labs/pin"); assert.equal(page.status, 200); const ptxt = await page.text(); assert.ok(ptxt.includes("This is a toy") && ptxt.includes("function toyLib"));
+        const pq = await P("GET", "/v1/pinlab/questions"); assert.equal(pq.body.questions.length, 8); assert.ok(pq.body.questions.every((x) => x.options.length === 4 && x.a === undefined));
+        assert.equal((await P("POST", "/v1/pinlab/used", { step: "nope" })).status, 400);
+        for (const s2 of ["built", "verified", "locked"]) assert.equal((await P("POST", "/v1/pinlab/used", { step: s2 })).status, 200);
+        const P2 = await fresh(), ans = {};
+        for (let pos = 0; pos < 4; pos++) { const probe = {}; for (let i = 1; i <= 8; i++) probe[i] = pos; const r = await P2("POST", "/v1/pinlab/check", { answers: probe }); r.body.rows.forEach((w, i) => { if (w.correct) ans[i + 1] = pos; }); }
+        assert.equal(Object.keys(ans).length, 8); assert.ok(new Set(Object.values(ans)).size >= 3, "positions vary");
+        const pc = await P("POST", "/v1/pinlab/check", { answers: ans }); assert.equal(pc.body.correct, 8); assert.equal(pc.body.passed, true);
+        const ck = await P("POST", "/v1/academy/courses/pin-security-journey/tasks/check"); assert.equal(ck.body.tasks_done, 4, JSON.stringify(ck.body));
+        // the toy maths round trips
+        const T = require("./sections/pinlab").toyLib(), pan = "4111111111111111", pvk = "A1B2C3D4", nat = T.natural(pan, pvk), off = T.offsetOf("2580", nat);
+        assert.equal(T.apply(nat, off), "2580"); assert.equal(T.offsetOf("1234", "5555"), "6789");
+        const clear = T.clearBlock("2580", pan), b1 = T.enc(clear, "3A7C19E5"), b2 = T.enc(T.dec(b1, "3A7C19E5"), "B2046D8F");
+        assert.equal(T.dec(b1, "3A7C19E5"), clear); assert.equal(T.unclear(T.dec(b2, "B2046D8F"), pan), "2580"); assert.notEqual(b1, b2); assert.ok(!b1.includes("2580"));
+        assert.notEqual(T.clearBlock("2580", "4111111111111111"), T.clearBlock("2580", "5555555555554444"), "same PIN, different card gives a different block");
+      }
       { // Troubleshooting casebook
         const K = await fresh();
         const flow = await fetch(BASE + "/casebook/flowchart.svg"); assert.equal(flow.status, 200); assert.ok((flow.headers.get("content-type") || "").includes("image/svg+xml")); const svg = await flow.text(); assert.ok(svg.includes("<svg") && svg.includes("Troubleshooting flowchart") && svg.includes("8. Act and write it down"));
         assert.equal((await fetch(BASE + "/v1/casebook")).status, 401);
         const real = {};
-        for (const d of ["a", "b", "c", "d"]) {
-          const g = await K("GET", "/v1/casebook?deck=" + d); assert.equal(g.status, 200); assert.equal(g.body.cases.length, 6); assert.equal(g.body.decks.length, 4);
+        for (const d of ["a", "b", "c", "d", "e"]) {
+          const g = await K("GET", "/v1/casebook?deck=" + d); assert.equal(g.status, 200); assert.equal(g.body.cases.length, 6); assert.equal(g.body.decks.length, 5);
           assert.ok(g.body.cases.every((c) => c.options.length === 4 && c.trace.length >= 2 && c.answer === undefined && c.why === undefined), "no answers leaked");
           real[d] = g.body.cases;
         }

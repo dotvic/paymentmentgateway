@@ -1800,6 +1800,27 @@ For an element that contains others, encode the inner elements first, add their 
 
 ## Where this shows up
 Short fields, length prefixes and wrongly sized values are the same faults you see in the [messaging explorer](/labs/messages) and the [casebook](/labs/casebook). See also the [TLV decoder](/labs/tlv).` });
+pages.push({ slug: "pin-block-and-pin-offset-explained", title: "PIN block and PIN offset explained", category: "Concepts", summary: "How a PIN is protected on the way to the bank and while the bank checks it, and why the two are used together.", markdown: `A PIN needs protection in two different places. The PIN block covers it in transit. A stored value such as a PIN offset lets the bank check it later without keeping it.
+
+## The PIN block: in transit
+The PIN is arranged into a fixed-size block and mixed with part of the card number, so equal PINs look different on every card. The block is scrambled under a key. At each switch it is unscrambled and scrambled again under the next link's key, inside secure hardware. That is called translation, and it means no single key protects the whole route.
+
+## The offset: at rest
+The bank's secure module derives a natural PIN from the card number and a secret key. The customer's chosen PIN differs from it, and the bank stores only that difference, the offset. To verify, the module recovers the PIN from the block, derives the natural PIN again, applies the offset and compares. The compare happens inside the module.
+
+Offsets are one method among several. Many issuers store a verification value instead.
+
+## Not alternatives
+The block and the offset are not rivals. One protects the journey, the other protects the filing cabinet. Both rely on keys and on secure hardware.
+
+## What still goes wrong
+- Keys and offsets get out of step after a key change.
+- A block is translated twice from the same source key.
+- Try counters are kept per channel instead of once.
+- A clear PIN is written to a log.
+- An offset is not updated after a PIN change.
+
+Practise on a toy model in the [PIN journey lab](/labs/pin) and with the PIN deck in the [casebook](/labs/casebook). A simple version for beginners is in [PIN safety explained](/intelligence/pin-safety-explained-the-sealed-envelope-and-the-locker-list).` });
 pages.forEach((p, i) => { p.order = i; });
 const bySlug = Object.fromEntries(pages.map((p) => [p.slug, p]));
 module.exports = { pages, bySlug, TERMS };
