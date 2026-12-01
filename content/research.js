@@ -374,4 +374,28 @@ No. Someone who could use the secure machine as much as they liked could try man
 ## Try it
 
 Send a pretend PIN through a toy version in the [PIN journey lab](/labs/pin). It is a teaching toy, not a real scheme. The guide on [PIN block and PIN offset](/knowledge/pin-block-and-pin-offset-explained) has the grown-up version.` },
+  { slug: "chargeback-myths-busted-explained-simply", title: "Chargeback myths, busted: explained simply", published_at: "2026-12-01T18:00:00Z", tags: ["explained simply", "disputes"], summary: "Four common beliefs about chargebacks, and what is really true.",
+    markdown: `## Ten things people believe
+
+Chargebacks are full of beliefs that sound right and are not. Here are four that trip people up.
+
+## "The bank decides and that is that"
+
+Not quite. The bank decides the first round. After that the merchant can ask again, and a referee at the card scheme can make the final ruling. The loser pays a fee, so most cases never get that far.
+
+## "If I win, it costs nothing"
+
+You often pay a fee even when you win, and your time is spent too. That is why a quick refund is often cheaper than a fight.
+
+## "Any proof will do"
+
+Imagine a friend says *I never ate your cake*, and you show a photo of the oven. The photo is real, but it does not answer what they said. Evidence has to match the claim: proof of *who* for fraud, proof of *arrival* for missing goods, proof of *two purchases* for a double charge.
+
+## "The money comes back while we talk"
+
+Usually the money is taken first. The shop has to win to get it back.
+
+## Try it
+
+Test yourself in the [myths deck](/labs/chargeback-myths) and practise choosing the right proof in the [evidence matcher](/labs/evidence-match). For the grown-up version read [the chargeback journey and what it costs](/knowledge/chargeback-journey-and-costs). This is an independent explainer, not affiliated with any card scheme.` },
 ];

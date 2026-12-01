@@ -800,6 +800,7 @@ module.exports = [
       { title: "Five parties, three stages", md: "A chargeback involves the **cardholder**, the **issuer** (the cardholder's bank), the **card scheme**, the **acquirer** (the merchant's bank or provider) and the **merchant**. It runs in three stages: the chargeback itself, the merchant's response (**representment**), and an escalation stage that few cases reach. The money moves back before the evidence is read, and returns only if the merchant wins." },
       { title: "Deadlines come in layers", md: "The cardholder usually has around 120 days. The scheme gives the acquirer a few weeks, and the acquirer keeps part of that, so the merchant often has one to three weeks. Late evidence is usually not read. The sandbox **test clock** lets you move your own account forward and watch a dispute be lost for lack of a reply." },
       { title: "Evidence has to answer the claim", md: "Every chargeback carries a reason, and the reason decides which evidence counts. Delivery proof does not answer *I never made this purchase*. A completed 3-D Secure authentication can shift liability for fraud claims, and for some fraud-type claims a merchant can show earlier, undisputed purchases with matching device or network data." },
+      { title: "Matching evidence to the claim", md: "Fraud claims need proof of *who*: a completed authentication, earlier undisputed purchases with matching details, a login history. Non-delivery claims need proof of *arrival*: tracking, signed proof, access logs for digital goods. Quality claims need what you advertised and how you handled the complaint. Duplicate claims need proof of *two* purchases. The wrong evidence, however well presented, answers a question nobody asked. Practise in the evidence matcher, and use the prevention checklist to stop disputes before they start." },
       { title: "What it costs", md: "The cost is the dispute fee, your handling time and the sales you lose when you do not win. Schemes and acquirers also watch the **chargeback ratio**: chargebacks divided by payments. A refund you give yourself usually avoids the fee and does not count toward the ratio, so a fast refund is often cheaper." },
     ],
     quiz: [
@@ -815,5 +816,8 @@ module.exports = [
       T("clock", "Move the test clock.", "Advance one day.", (a) => !!(a.clock && a.clock.did && a.clock.did.advanced)),
       T("calc", "Use the cost calculator.", "Open the Chargeback cost lab.", (a) => !!(a.cbj && a.cbj.did && a.cbj.did.calc)),
       T("pass", "Pass the journey quiz.", "6 of 8.", (a) => !!(a.cbj && a.cbj.did && a.cbj.did.pass)),
+      T("match", "Pass the evidence matcher.", "9 of 12 cases.", (a) => !!(a.cbj && a.cbj.did && a.cbj.did.match_pass)),
+      T("myths", "Pass the myths deck.", "8 of 10.", (a) => !!(a.cbj && a.cbj.did && a.cbj.did.myths_pass)),
+      T("checklist", "Open the prevention checklist.", "Visit the checklist page with a test key.", (a) => !!(a.cbj && a.cbj.did && a.cbj.did.checklist)),
     ] },
 ];

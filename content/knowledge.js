@@ -1844,7 +1844,7 @@ A chargeback ratio is chargebacks divided by payments. Mastercard's excessive ch
 A refund you give yourself usually avoids the dispute fee and does not count toward the ratio. A chargeback costs the fee, your handling time and the sale if you do not win. Compare them in the [cost calculator](/labs/chargeback-cost).
 
 ## Try it
-Step through the [chargeback journey lab](/labs/chargeback-journey) and run a sandbox dispute. The [evidence pack lab](/labs/evidence) and the [casebook](/labs/casebook) cover the evidence side.` });
+Step through the [chargeback journey lab](/labs/chargeback-journey) and run a sandbox dispute. Practise matching proof to claims in the [evidence matcher](/labs/evidence-match), test your beliefs in the [myths deck](/labs/chargeback-myths) and keep the [prevention checklist](/labs/chargeback-checklist) nearby. The [evidence pack lab](/labs/evidence) and the [casebook](/labs/casebook) cover the evidence side.` });
 pages.forEach((p, i) => { p.order = i; });
 const bySlug = Object.fromEntries(pages.map((p) => [p.slug, p]));
 module.exports = { pages, bySlug, TERMS };

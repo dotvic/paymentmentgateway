@@ -7,7 +7,7 @@ const WH_SECRET = "whsec_test_secret";
 const srv = spawn("node", ["server.js"], {
   env: {
     ...process.env, PORT, DATA_FILE: `/tmp/dryrun-test-${Date.now()}.json`, ALLOW_PRIVATE_WEBHOOKS: "1", RETRY_MS: "0,200", SETTLE_DELAY_MS: "300", DISPUTE_REVIEW_DELAY_MS: "300",
-    SIGNUPS_PER_HOUR: "140", MAIL_IP_PER_HOUR: "100", EMAIL_API_KEY: "re_test", EMAIL_FROM: "Zanboxx <login@example.test>", EMAIL_API_BASE: `http://127.0.0.1:${MAIL_PORT}`,
+    SIGNUPS_PER_HOUR: "170", MAIL_IP_PER_HOUR: "100", EMAIL_API_KEY: "re_test", EMAIL_FROM: "Zanboxx <login@example.test>", EMAIL_API_BASE: `http://127.0.0.1:${MAIL_PORT}`,
     ADMIN_TOKEN: "admsmoke", ELEVENLABS_API_KEY: "el-mock", ELEVENLABS_API_BASE: `http://127.0.0.1:${AI_PORT}`, AUDIO_DIR: `/tmp/zanboxx-audio-${Date.now()}`, STRIPE_SECRET_KEY: "sk_test_mock", STRIPE_PRICE_ID: "price_test_1", STRIPE_WEBHOOK_SECRET: WH_SECRET, ANTHROPIC_API_KEY: "sk-ant-mock", ANTHROPIC_API_BASE: `http://127.0.0.1:${AI_PORT}`, TUTOR_MODEL: "mock-model",
     STRIPE_API_BASE: `http://127.0.0.1:${STRIPE_PORT}`, PUBLIC_URL: "https://example.test", PRO_PRICE_LABEL: "EUR 19 per month",
     OPERATOR_NAME: "Test Operator Ltd", OPERATOR_ADDRESS: "1 Test Street", CONTACT_EMAIL: "legal@example.test",
@@ -1533,7 +1533,27 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
         const f0 = d0.body.evidence_requirements.accepted[0]; assert.ok(f0, "an accepted evidence field exists");
         assert.equal((await J("POST", `/v1/disputes/${d0.body.id}/evidence`, { [f0]: "Order record and proof of delivery." })).status, 200);
         assert.equal((await J("POST", "/v1/clock/advance", { days: 1 })).status, 200);
-        const ck = await J("POST", "/v1/academy/courses/chargeback-journey/tasks/check"); assert.equal(ck.body.tasks_done, 5, JSON.stringify(ck.body));
+        const ck = await J("POST", "/v1/academy/courses/chargeback-journey/tasks/check"); assert.equal(ck.body.tasks_done, 5, JSON.stringify(ck.body)); assert.equal(ck.body.tasks_total, 8);
+      }
+      { // Evidence matcher, myths and checklist
+        const E = await fresh();
+        assert.equal((await fetch(BASE + "/v1/evmatch/cases")).status, 401); assert.equal((await fetch(BASE + "/v1/myths/questions")).status, 401);
+        for (const pth of ["/labs/evidence-match", "/labs/chargeback-myths", "/labs/chargeback-checklist"]) { const r = await fetch(BASE + pth); assert.equal(r.status, 200); assert.ok((await r.text()).includes("not affiliated with any card scheme"), pth); }
+        const sv = await fetch(BASE + "/chargeback/checklist.svg"); assert.equal(sv.status, 200); assert.ok((await sv.text()).includes("Chargeback prevention checklist"));
+        const ec = await E("GET", "/v1/evmatch/cases"); assert.equal(ec.body.cases.length, 12); assert.ok(ec.body.cases.every((c) => c.items.length === 8 && c.items.every((i) => typeof i === "string")), "no flags leak");
+        const none = await E("POST", "/v1/evmatch/check", { answers: {} }); assert.equal(none.body.correct, 0);
+        // learn the right items for each case by testing single items on a second and third account
+        const E2 = await fresh(), E3 = await fresh(), rightSet = {};
+        for (let c = 1; c <= 12; c++) rightSet[c] = [];
+        for (let j = 0; j < 8; j++) { const pr = {}; for (let c = 1; c <= 12; c++) pr[c] = [j]; const r = await (j < 4 ? E2 : E3)("POST", "/v1/evmatch/check", { answers: pr }); r.body.rows.forEach((w, i) => { if (w.missed.length === 2) rightSet[i + 1].push(j); }); }
+        for (let c = 1; c <= 12; c++) assert.equal(rightSet[c].length, 3, "case " + c + " has three right items");
+        const E4 = await fresh(); const ok = await E4("POST", "/v1/evmatch/check", { answers: rightSet }); assert.equal(ok.body.correct, 12); assert.equal(ok.body.passed, true);
+        const extra = JSON.parse(JSON.stringify(rightSet)); extra[1] = rightSet[1].concat([[0, 1, 2, 3, 4, 5, 6, 7].find((x) => !rightSet[1].includes(x))]);
+        const bad1 = await E("POST", "/v1/evmatch/check", { answers: extra }); assert.equal(bad1.body.rows[0].correct, false); assert.equal(bad1.body.rows[0].extra.length, 1);
+        const mq = await E("GET", "/v1/myths/questions"); assert.equal(mq.body.questions.length, 10); assert.ok(mq.body.questions.every((x) => x.a === undefined));
+        const m0 = await E("POST", "/v1/myths/check", { answers: { 1: false, 2: true, 3: false, 4: false, 5: false, 6: true, 7: false, 8: false, 9: true, 10: true } }); assert.equal(m0.body.correct, 10); assert.equal(m0.body.passed, true);
+        assert.equal((await E("POST", "/v1/chargeback/used", { step: "checklist" })).status, 200);
+        const ck = await E("POST", "/v1/academy/courses/chargeback-journey/tasks/check"); assert.equal(ck.body.tasks_done, 3, JSON.stringify(ck.body));
       }
       { // Troubleshooting casebook
         const K = await fresh();

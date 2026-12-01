@@ -109,7 +109,7 @@ if(!sent&&Z.hasKey()){sent=true;Z.api('POST','/v1/chargeback/used',{step:'calc'}
       const acc = ctx.authed(req), t = st(acc);
       if (m === "GET" && path === "/v1/chargeback/questions") { send(res, 200, { questions: QS.map((x) => ({ q: x.q, options: x.o })) }); return true; }
       if (m === "POST" && path === "/v1/chargeback/used") {
-        const b = await readBody(req); if (!["stepped", "calc"].includes(b.step)) throw bad(400, "invalid_request", "step must be stepped or calc");
+        const b = await readBody(req); if (!["stepped", "calc", "checklist"].includes(b.step)) throw bad(400, "invalid_request", "step must be stepped, calc or checklist");
         t.did[b.step] = true; save(acc); send(res, 200, { ok: true }); return true;
       }
       if (m === "POST" && path === "/v1/chargeback/check") {
