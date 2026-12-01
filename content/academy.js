@@ -795,4 +795,25 @@ module.exports = [
       T("locked", "Block the PIN.", "Type a wrong PIN three times.", (a) => !!(a.pinlab && a.pinlab.did && a.pinlab.did.locked)),
       T("pass", "Pass the PIN journey quiz.", "6 of 8.", (a) => !!(a.pinlab && a.pinlab.did && a.pinlab.did.pass)),
     ] },
+  { id: "chargeback-journey", title: "The chargeback journey", level: "Intermediate", minutes: 40, summary: "Who acts at each step of a chargeback, what moves and when, what it costs, and when a quick refund is the better choice.",
+    lessons: [
+      { title: "Five parties, three stages", md: "A chargeback involves the **cardholder**, the **issuer** (the cardholder's bank), the **card scheme**, the **acquirer** (the merchant's bank or provider) and the **merchant**. It runs in three stages: the chargeback itself, the merchant's response (**representment**), and an escalation stage that few cases reach. The money moves back before the evidence is read, and returns only if the merchant wins." },
+      { title: "Deadlines come in layers", md: "The cardholder usually has around 120 days. The scheme gives the acquirer a few weeks, and the acquirer keeps part of that, so the merchant often has one to three weeks. Late evidence is usually not read. The sandbox **test clock** lets you move your own account forward and watch a dispute be lost for lack of a reply." },
+      { title: "Evidence has to answer the claim", md: "Every chargeback carries a reason, and the reason decides which evidence counts. Delivery proof does not answer *I never made this purchase*. A completed 3-D Secure authentication can shift liability for fraud claims, and for some fraud-type claims a merchant can show earlier, undisputed purchases with matching device or network data." },
+      { title: "What it costs", md: "The cost is the dispute fee, your handling time and the sales you lose when you do not win. Schemes and acquirers also watch the **chargeback ratio**: chargebacks divided by payments. A refund you give yourself usually avoids the fee and does not count toward the ratio, so a fast refund is often cheaper." },
+    ],
+    quiz: [
+      Q("Who starts a chargeback?", ["The issuer, for the cardholder", "The merchant", "The scheme", "The acquirer"], 0, "The cardholder's bank files it."),
+      Q("What is representment?", ["The merchant's evidence-based response", "The first dispute", "A refund", "The final ruling"], 0, "It is sent through the acquirer to the issuer."),
+      Q("Why does the merchant often have less time than the scheme allows?", ["The acquirer keeps part of it", "The cardholder takes it", "The issuer adds a delay", "Merchants are fined"], 0, "Acquirers need time for their own handling."),
+      Q("5 chargebacks in 1000 payments. What is the ratio?", ["0.5 percent", "5 percent", "0.05 percent", "50 percent"], 0, "5 divided by 1000 is 0.5 percent."),
+      Q("Which usually avoids the ratio?", ["A refund the merchant gives", "A chargeback", "A dispute", "Arbitration"], 0, "Only chargebacks count toward the ratio."),
+    ],
+    tasks: [
+      T("stepped", "Step through all 10 stages.", "Go to the last step in the Chargeback journey lab.", (a) => !!(a.cbj && a.cbj.did && a.cbj.did.stepped)),
+      T("dispute", "Create a sandbox dispute.", "Use the button in the lab or the API.", (a) => !!((a.disputes || []).length)),
+      T("clock", "Move the test clock.", "Advance one day.", (a) => !!(a.clock && a.clock.did && a.clock.did.advanced)),
+      T("calc", "Use the cost calculator.", "Open the Chargeback cost lab.", (a) => !!(a.cbj && a.cbj.did && a.cbj.did.calc)),
+      T("pass", "Pass the journey quiz.", "6 of 8.", (a) => !!(a.cbj && a.cbj.did && a.cbj.did.pass)),
+    ] },
 ];

@@ -1821,6 +1821,30 @@ The block and the offset are not rivals. One protects the journey, the other pro
 - An offset is not updated after a PIN change.
 
 Practise on a toy model in the [PIN journey lab](/labs/pin) and with the PIN deck in the [casebook](/labs/casebook). A simple version for beginners is in [PIN safety explained](/intelligence/pin-safety-explained-the-sealed-envelope-and-the-locker-list).` });
+pages.push({ slug: "chargeback-journey-and-costs", title: "The chargeback journey and what it costs", category: "Concepts", summary: "Who acts at each step of a chargeback, how deadlines layer, how the ratio is watched, and when a refund is cheaper.", markdown: `This guide names the card schemes where that helps. It is an independent explainer, not affiliated with any scheme. Rules and thresholds change and acquirers often set stricter limits, so check your acquirer's current rules. Figures here were last checked on 1 December 2026 against public documentation.
+
+## Five parties
+The cardholder, the issuer (the cardholder's bank), the card scheme, the acquirer (the merchant's bank or provider) and the merchant. The issuer files the chargeback, the scheme routes it, the acquirer debits the merchant and the merchant decides whether to accept or answer.
+
+## Three stages
+1. **The chargeback.** The money is pulled back before any evidence is read.
+2. **The response (representment).** The merchant sends evidence through its acquirer to the issuer. One of the schemes calls this a second presentment.
+3. **Escalation.** The issuer can challenge the response in pre-arbitration. After that the scheme itself can rule, and the loser pays a fee. So the issuer does not have the last word.
+
+## Layered deadlines
+The cardholder normally has about 120 days, with longer limits for some goods and services still to be delivered. The schemes give the acquirer roughly a month to six weeks, depending on the scheme. Acquirers keep part of that, so a merchant often sees one to three weeks. See it with the [test clock](/labs/clock).
+
+## Evidence must fit the claim
+Delivery proof does not answer a claim that the purchase was never made. For fraud claims, a completed 3-D Secure authentication can shift liability to the issuer. For one scheme's fraud-type disputes, Compelling Evidence 3.0 lets a merchant show at least two earlier undisputed payments with the same card, made 120 to 364 days before, with matching device or network details.
+
+## Ratios and programmes
+A chargeback ratio is chargebacks divided by payments. Mastercard's excessive chargeback programme starts at 100 chargebacks in a month together with a 1.5 percent ratio, calculated on the previous month's sales, and a higher tier starts at 300 and 3 percent. Visa's monitoring programme counts fraud reports and disputes together, applies only above a minimum monthly volume, and uses thresholds that differ by region and date. For Europe the published warning level moved from 2.2 percent to 1.5 percent on 1 April 2026.
+
+## Refund or chargeback
+A refund you give yourself usually avoids the dispute fee and does not count toward the ratio. A chargeback costs the fee, your handling time and the sale if you do not win. Compare them in the [cost calculator](/labs/chargeback-cost).
+
+## Try it
+Step through the [chargeback journey lab](/labs/chargeback-journey) and run a sandbox dispute. The [evidence pack lab](/labs/evidence) and the [casebook](/labs/casebook) cover the evidence side.` });
 pages.forEach((p, i) => { p.order = i; });
 const bySlug = Object.fromEntries(pages.map((p) => [p.slug, p]));
 module.exports = { pages, bySlug, TERMS };

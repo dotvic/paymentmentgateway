@@ -433,4 +433,6 @@ module.exports = [
   ["Natural PIN", "A PIN worked out by a secure module from the card number and a secret key, used as the starting point for an offset."],
   ["Try counter", "A count of wrong PIN attempts. When it reaches the limit the PIN is blocked and needs the issuer to unblock it."],
   ["PIN verification value", "A short value stored by the issuer, worked out from the card number and PIN with a secret key, used as another way to verify a PIN without storing it."],
+  ["Pre-arbitration", "A second round in a dispute in which the issuer challenges the merchant's response before the case can go to the card scheme for a ruling."],
+  ["Compelling Evidence 3.0", "A card-scheme rule for fraud-type disputes that lets a merchant show at least two earlier, undisputed payments with the same card and matching device or network details."],
 ];

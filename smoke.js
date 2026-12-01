@@ -7,7 +7,7 @@ const WH_SECRET = "whsec_test_secret";
 const srv = spawn("node", ["server.js"], {
   env: {
     ...process.env, PORT, DATA_FILE: `/tmp/dryrun-test-${Date.now()}.json`, ALLOW_PRIVATE_WEBHOOKS: "1", RETRY_MS: "0,200", SETTLE_DELAY_MS: "300", DISPUTE_REVIEW_DELAY_MS: "300",
-    SIGNUPS_PER_HOUR: "120", MAIL_IP_PER_HOUR: "100", EMAIL_API_KEY: "re_test", EMAIL_FROM: "Zanboxx <login@example.test>", EMAIL_API_BASE: `http://127.0.0.1:${MAIL_PORT}`,
+    SIGNUPS_PER_HOUR: "140", MAIL_IP_PER_HOUR: "100", EMAIL_API_KEY: "re_test", EMAIL_FROM: "Zanboxx <login@example.test>", EMAIL_API_BASE: `http://127.0.0.1:${MAIL_PORT}`,
     ADMIN_TOKEN: "admsmoke", ELEVENLABS_API_KEY: "el-mock", ELEVENLABS_API_BASE: `http://127.0.0.1:${AI_PORT}`, AUDIO_DIR: `/tmp/zanboxx-audio-${Date.now()}`, STRIPE_SECRET_KEY: "sk_test_mock", STRIPE_PRICE_ID: "price_test_1", STRIPE_WEBHOOK_SECRET: WH_SECRET, ANTHROPIC_API_KEY: "sk-ant-mock", ANTHROPIC_API_BASE: `http://127.0.0.1:${AI_PORT}`, TUTOR_MODEL: "mock-model",
     STRIPE_API_BASE: `http://127.0.0.1:${STRIPE_PORT}`, PUBLIC_URL: "https://example.test", PRO_PRICE_LABEL: "EUR 19 per month",
     OPERATOR_NAME: "Test Operator Ltd", OPERATOR_ADDRESS: "1 Test Street", CONTACT_EMAIL: "legal@example.test",
@@ -1110,7 +1110,7 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
       // academy
       const acct = (await raw("POST", "/v1/accounts")).body.api_key, A = (m, p, b) => raw(m, p, b, acct);
       assert.equal((await raw("GET", "/v1/academy/progress")).status, 401);
-      assert.equal((await raw("GET", "/v1/academy/courses")).body.courses.length, 32);
+      assert.equal((await raw("GET", "/v1/academy/courses")).body.courses.length, 33);
       const crs = (await raw("GET", "/v1/academy/courses/card-payments")).body; assert.ok(crs.quiz.every((q) => Object.keys(q).sort().join() === "options,question"), "answer key never sent");
       for (let i = 0; i < 4; i++) assert.equal((await A("POST", `/v1/academy/courses/card-payments/lessons/${i}/complete`)).status, 200);
       assert.equal((await A("POST", "/v1/academy/courses/card-payments/lessons/9/complete")).status, 404);
@@ -1516,6 +1516,24 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
         const clear = T.clearBlock("2580", pan), b1 = T.enc(clear, "3A7C19E5"), b2 = T.enc(T.dec(b1, "3A7C19E5"), "B2046D8F");
         assert.equal(T.dec(b1, "3A7C19E5"), clear); assert.equal(T.unclear(T.dec(b2, "B2046D8F"), pan), "2580"); assert.notEqual(b1, b2); assert.ok(!b1.includes("2580"));
         assert.notEqual(T.clearBlock("2580", "4111111111111111"), T.clearBlock("2580", "5555555555554444"), "same PIN, different card gives a different block");
+      }
+      { // Chargeback journey and cost
+        const J = await fresh();
+        assert.equal((await fetch(BASE + "/v1/chargeback/questions")).status, 401);
+        for (const pth of ["/labs/chargeback-journey", "/labs/chargeback-cost"]) { const r = await fetch(BASE + pth); assert.equal(r.status, 200); const tx = await r.text(); assert.ok(tx.includes("not affiliated with any card scheme") && tx.includes("1 December 2026"), pth + " carries the scheme notice and checked date"); }
+        const jq = await J("GET", "/v1/chargeback/questions"); assert.equal(jq.body.questions.length, 8); assert.ok(jq.body.questions.every((x) => x.options.length === 4 && x.a === undefined));
+        assert.equal((await J("POST", "/v1/chargeback/used", { step: "nope" })).status, 400);
+        for (const s2 of ["stepped", "calc"]) assert.equal((await J("POST", "/v1/chargeback/used", { step: s2 })).status, 200);
+        const J2 = await fresh(), ans = {};
+        for (let pos = 0; pos < 4; pos++) { const probe = {}; for (let i = 1; i <= 8; i++) probe[i] = pos; const r = await J2("POST", "/v1/chargeback/check", { answers: probe }); r.body.rows.forEach((w, i) => { if (w.correct) ans[i + 1] = pos; }); }
+        assert.equal(Object.keys(ans).length, 8); assert.ok(new Set(Object.values(ans)).size >= 3, "positions vary");
+        const jc = await J("POST", "/v1/chargeback/check", { answers: ans }); assert.equal(jc.body.correct, 8); assert.equal(jc.body.passed, true);
+        const p0 = await J("POST", "/v1/payments", { request_id: "cbj-1", method: "card", transaction_type: "purchase", amount: 45, currency: "EUR", card_number: "4111111111111111", expiry_month: 12, expiry_year: 2030, cvv: "123" }); assert.equal(p0.status, 201);
+        const d0 = await J("POST", `/v1/payments/${p0.body.id}/dispute`, { response_window_seconds: 7200 }); assert.equal(d0.status, 201);
+        const f0 = d0.body.evidence_requirements.accepted[0]; assert.ok(f0, "an accepted evidence field exists");
+        assert.equal((await J("POST", `/v1/disputes/${d0.body.id}/evidence`, { [f0]: "Order record and proof of delivery." })).status, 200);
+        assert.equal((await J("POST", "/v1/clock/advance", { days: 1 })).status, 200);
+        const ck = await J("POST", "/v1/academy/courses/chargeback-journey/tasks/check"); assert.equal(ck.body.tasks_done, 5, JSON.stringify(ck.body));
       }
       { // Troubleshooting casebook
         const K = await fresh();
