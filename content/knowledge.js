@@ -1845,6 +1845,48 @@ A refund you give yourself usually avoids the dispute fee and does not count tow
 
 ## Try it
 Step through the [chargeback journey lab](/labs/chargeback-journey) and run a sandbox dispute. Practise matching proof to claims in the [evidence matcher](/labs/evidence-match), test your beliefs in the [myths deck](/labs/chargeback-myths) and keep the [prevention checklist](/labs/chargeback-checklist) nearby. The [evidence pack lab](/labs/evidence) and the [casebook](/labs/casebook) cover the evidence side.` });
+pages.push({ slug: "iso-20022-for-beginners", title: "ISO 20022 for beginners", category: "Concepts", summary: "What ISO 20022 is, how a credit transfer is built from named elements, and where mapping and faults go wrong.", markdown: `ISO 20022 is a standard for describing payment messages. Instead of fixed-size fields, a message is built from named elements nested inside each other, written in XML.
+
+## Why it exists
+Older formats gave each fact a fixed slot, so names, addresses and invoice details were squeezed or cut. A named element can carry richer, structured data. That helps screening, reconciliation and automation.
+
+## The shape of a credit transfer
+A credit transfer message (the kind named pacs.008) has a **group header** about the whole message and one or more **credit transfer transaction** blocks. Each payment has its references, the **amount with its currency**, a settlement date, the **debtor** (who pays), the **creditor** (who is paid), their banks (called agents), and **remittance information** saying what the payment is for.
+
+## Mapping from old formats
+Migration is mostly mapping. The ordering customer's name goes to the debtor name, the beneficiary's account to the creditor account, the amount and currency to the settlement amount with a currency attribute, charges to the charge bearer, and the free text to remittance information.
+
+## Common faults
+- A tag closed in the wrong order, or a character such as & not escaped.
+- An amount without its currency, or with too many decimals for the currency.
+- A date not in year-month-day form.
+- A header count that does not match the content.
+- A required element missing, such as the creditor account.
+- An account number in a bank code element, or the reverse.
+
+## Try it
+The [ISO 20022 lab](/labs/iso20022) uses real element names with a much smaller, invented subset. It is not a complete or official schema, so always work from the official message definitions at work. Compare it with older formats in the [messaging explorer](/labs/messages), and see where the messages travel in the [rails atlas](/labs/rails).` });
+pages.push({ slug: "payment-rails-compared", title: "Payment rails compared", category: "Concepts", summary: "Push and pull, instant and batch, gross and net, and which rail suits which job around the world.", markdown: `A payment rail is the route a payment takes between banks. This guide compares the main ones. It is an independent overview; rules, limits and hours change, so check the current rules of the scheme and your bank. Facts here were last checked on 3 December 2026 where marked in the atlas.
+
+## Four questions that sort most rails
+1. **Push or pull?** Does the payer send the money, or does the payee ask for it?
+2. **Instant or batch?** Seconds at all hours, or collected and settled later?
+3. **Gross or net?** One payment at a time, or the balance?
+4. **Final or reversible?** What happens when a payment goes to the wrong person?
+
+## A tour
+- **Europe.** A batch credit transfer that arrives by the next business day. An instant credit transfer, under ten seconds at all hours, with no scheme-wide maximum so banks set limits. A large-value system settling bank-to-bank euro payments one by one with immediate finality on business days.
+- **United Kingdom.** Faster Payments, usually within seconds, at all hours.
+- **United States.** ACH, in batches, for credits and pulled debits, with a same-day option and a return window that is up to 60 days from settlement for unauthorised consumer debits. A large-value system for dollars. And FedNow, instant at all hours, with its limit raised to 10 million dollars from November 2025.
+- **India.** UPI, instant at all hours, with phone and QR payments and requests the payer can approve.
+- **Brazil.** Pix, instant at all hours, push payments with QR codes, designed to be final with a special return mechanism for scams and errors.
+- **Worldwide.** Cards, pull payments with a dispute process, and bank transfers over a messaging network for international payments.
+
+## Rules of thumb
+Instant usually means final. Pull needs permission and usually comes with a return period. Batch is cheap and slow. International payments cross several banks.
+
+## Try it
+Compare them in the [rails atlas](/labs/rails) and test yourself on ten cases. See the [chargeback journey](/labs/chargeback-journey) for how card disputes work, and the [ISO 20022 lab](/labs/iso20022) for how many of these systems describe payments.` });
 pages.forEach((p, i) => { p.order = i; });
 const bySlug = Object.fromEntries(pages.map((p) => [p.slug, p]));
 module.exports = { pages, bySlug, TERMS };

@@ -820,4 +820,41 @@ module.exports = [
       T("myths", "Pass the myths deck.", "8 of 10.", (a) => !!(a.cbj && a.cbj.did && a.cbj.did.myths_pass)),
       T("checklist", "Open the prevention checklist.", "Visit the checklist page with a test key.", (a) => !!(a.cbj && a.cbj.did && a.cbj.did.checklist)),
     ] },
+  { id: "iso20022-basics", title: "ISO 20022 basics", level: "Intermediate", minutes: 35, summary: "What ISO 20022 is, how a credit transfer message is built from named elements, how old-style fields map across, and the faults to look for.",
+    lessons: [
+      { title: "Named elements instead of fixed slots", md: "Older payment formats gave each fact a fixed place in a line of text, so names and addresses were squeezed and cut. **ISO 20022** describes a message as **named elements nested inside each other**, written in XML. Each fact has its own element, such as *Debtor name* or *Settlement amount*, and elements can hold richer, structured data." },
+      { title: "Reading a credit transfer", md: "A credit transfer message (the kind named `pacs.008`) has a **group header** about the message as a whole, then one or more **credit transfer transaction** blocks. Each payment carries references, the amount with its currency, a date, who pays (**debtor**), who is paid (**creditor**), their banks (**agents**) and **remittance information** saying what the payment is for. Use the lab to click through each element." },
+      { title: "Mapping old fields to elements", md: "Migration is mostly mapping. The ordering customer's name goes to the debtor name element, the beneficiary's account goes to the creditor account, the amount and currency go to the settlement amount with a currency attribute, and charges go to the charge bearer. Classic mistakes are putting an account number where a bank code belongs, or losing structure when a long name is squeezed in." },
+      { title: "Faults to look for", md: "XML has rules. Tags must close in the right order, special characters such as & must be escaped, amounts need a currency and the right number of decimals, dates follow one pattern, counts in headers must match the content, and required elements must be present. Most rejected messages fail one of these simple checks." },
+    ],
+    quiz: [
+      Q("How is an ISO 20022 message built?", ["From named, nested elements", "From fixed-size fields", "From one long number", "From pictures"], 0, "Elements have names and can nest."),
+      Q("Which element holds the paying party's name?", ["Debtor name", "Creditor name", "Group header", "Charge bearer"], 0, "The debtor is the party that pays."),
+      Q("How does an amount carry its currency?", ["As an attribute on the amount element", "As a separate message", "It is always euro", "In the date"], 0, "The Ccy attribute holds it."),
+      Q("A header says 2 payments but 1 is present. What happens?", ["The receiver rejects or investigates it", "Nothing", "The second payment is invented", "The amount doubles"], 0, "Counts are checked against the content."),
+      Q("An account number is put in the bank code element. What kind of fault is this?", ["A mapping mistake", "A date fault", "A currency fault", "A length prefix fault"], 0, "A bank code and an account number are different things."),
+    ],
+    tasks: [
+      T("viewed", "Click an element in the ISO 20022 lab.", "Open the lab and click any element name.", (a) => !!(a.isolab && a.isolab.did && a.isolab.did.viewed)),
+      T("pasted", "Check a message in the paste box.", "Load the sample and press Check.", (a) => !!(a.isolab && a.isolab.did && a.isolab.did.pasted)),
+      T("mapping", "Pass the mapping exercise.", "6 of 8.", (a) => !!(a.isolab && a.isolab.did && a.isolab.did.mapping_pass)),
+      T("faults", "Pass the find-the-fault exercise.", "6 of 8.", (a) => !!(a.isolab && a.isolab.did && a.isolab.did.faults_pass)),
+    ] },
+  { id: "payment-rails", title: "Payment rails around the world", level: "Beginner", minutes: 30, summary: "What a payment rail is, how push and pull, instant and batch, gross and net differ, and which rail suits which job, with examples from Europe, the US, India and Brazil.",
+    lessons: [
+      { title: "What is a rail?", md: "A **payment rail** is the route a payment instruction and its money take between banks. Different rails exist because jobs differ: paying 500 salaries cheaply, moving hundreds of millions between banks today, or splitting a bill on a phone in seconds." },
+      { title: "Push or pull, instant or batch", md: "In a **push** payment the payer sends the money. In a **pull** payment the payee asks for it, with the payer's permission. **Instant** rails complete in seconds at all hours and are usually final. **Batch** rails collect payments and settle later, which is cheaper but slower. **Gross** systems settle each payment on its own; **net** systems settle the balance." },
+      { title: "A tour of the main rails", md: "In Europe: the batch credit transfer, the instant credit transfer, and the large-value system for bank-to-bank euro payments. In the UK: Faster Payments. In the US: ACH for batches and pulls, Fedwire for large payments, FedNow for instant. In India: UPI. In Brazil: Pix. Worldwide: cards for pull payments with disputes, and bank transfers over a messaging network for international payments." },
+    ],
+    quiz: [
+      Q("What is a push payment?", ["The payer sends the money", "The payee asks for it", "A card payment", "A dispute"], 0, "The payer initiates."),
+      Q("Why are instant payments hard to undo?", ["They are designed to be final", "They are slow", "They use paper", "They are free"], 0, "Fast and final go together."),
+      Q("Which suits 500 salaries when speed does not matter?", ["A batch credit transfer", "An instant payment", "A card payment", "A dispute"], 0, "Batch is cheap and normal for this."),
+      Q("What is a gross system?", ["One that settles each payment on its own", "One that settles balances", "One that only does cards", "One that is slow"], 0, "Gross settles payments one by one."),
+      Q("Which rail has pull payments with a dispute process?", ["Card payments", "Pix", "UPI push", "Large-value systems"], 0, "Cards are pull payments with disputes."),
+    ],
+    tasks: [
+      T("viewed", "Open the Rails atlas.", "Visit the lab with a test key.", (a) => !!(a.rails && a.rails.did && a.rails.did.viewed)),
+      T("pass", "Pass the which-rail scenarios.", "7 of 10.", (a) => !!(a.rails && a.rails.did && a.rails.did.pass)),
+    ] },
 ];

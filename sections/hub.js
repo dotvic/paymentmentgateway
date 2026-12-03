@@ -32,6 +32,8 @@ module.exports = function ({ html, UI, esc }) {
       ["/labs/evidence-match", "Evidence matcher", "Intermediate", "Pick the evidence that answers each chargeback claim and leave out what does not.", "chargeback-journey", "chargeback-journey-and-costs"],
       ["/labs/chargeback-myths", "Chargeback myths", "Beginner", "Ten true-or-false beliefs about chargebacks, with the real answers.", "chargeback-journey", "chargeback-journey-and-costs"],
       ["/labs/chargeback-checklist", "Prevention checklist", "Beginner", "A one-page checklist of what prevents chargebacks at four stages, with a download.", "chargeback-journey", "chargeback-journey-and-costs"],
+      ["/labs/iso20022", "ISO 20022", "Intermediate", "Explore a simplified credit transfer with real element names, map old fields and find faults.", "iso20022-basics", "iso-20022-for-beginners"],
+      ["/labs/rails", "Payment rails atlas", "Beginner", "Compare eleven payment rails around the world and pick the right one for ten real cases.", "payment-rails", "payment-rails-compared"],
       ["/labs/casebook", "Troubleshooting casebook", "Intermediate", "Read invented traces, work out what went wrong, and download a troubleshooting flowchart.", "troubleshooting-casebook", "troubleshooting-a-payment-step-by-step"],
       ["/labs/tlv", "TLV decoder", "Beginner", "Decode tag-length-value data into a tree and practise reading tags and lengths.", "bits-bytes-and-tlv", "bits-bytes-and-hex-for-payments"],
       ["/labs/messages", "Messaging explorer", "Intermediate", "Build and read card messages field by field, compare with XML-style documents and find the fault in broken messages.", "messaging-formats", "reading-card-messages-bitmaps-and-fields"],

@@ -7,7 +7,7 @@ const WH_SECRET = "whsec_test_secret";
 const srv = spawn("node", ["server.js"], {
   env: {
     ...process.env, PORT, DATA_FILE: `/tmp/dryrun-test-${Date.now()}.json`, ALLOW_PRIVATE_WEBHOOKS: "1", RETRY_MS: "0,200", SETTLE_DELAY_MS: "300", DISPUTE_REVIEW_DELAY_MS: "300",
-    SIGNUPS_PER_HOUR: "170", MAIL_IP_PER_HOUR: "100", EMAIL_API_KEY: "re_test", EMAIL_FROM: "Zanboxx <login@example.test>", EMAIL_API_BASE: `http://127.0.0.1:${MAIL_PORT}`,
+    SIGNUPS_PER_HOUR: "200", MAIL_IP_PER_HOUR: "100", EMAIL_API_KEY: "re_test", EMAIL_FROM: "Zanboxx <login@example.test>", EMAIL_API_BASE: `http://127.0.0.1:${MAIL_PORT}`,
     ADMIN_TOKEN: "admsmoke", ELEVENLABS_API_KEY: "el-mock", ELEVENLABS_API_BASE: `http://127.0.0.1:${AI_PORT}`, AUDIO_DIR: `/tmp/zanboxx-audio-${Date.now()}`, STRIPE_SECRET_KEY: "sk_test_mock", STRIPE_PRICE_ID: "price_test_1", STRIPE_WEBHOOK_SECRET: WH_SECRET, ANTHROPIC_API_KEY: "sk-ant-mock", ANTHROPIC_API_BASE: `http://127.0.0.1:${AI_PORT}`, TUTOR_MODEL: "mock-model",
     STRIPE_API_BASE: `http://127.0.0.1:${STRIPE_PORT}`, PUBLIC_URL: "https://example.test", PRO_PRICE_LABEL: "EUR 19 per month",
     OPERATOR_NAME: "Test Operator Ltd", OPERATOR_ADDRESS: "1 Test Street", CONTACT_EMAIL: "legal@example.test",
@@ -1110,7 +1110,7 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
       // academy
       const acct = (await raw("POST", "/v1/accounts")).body.api_key, A = (m, p, b) => raw(m, p, b, acct);
       assert.equal((await raw("GET", "/v1/academy/progress")).status, 401);
-      assert.equal((await raw("GET", "/v1/academy/courses")).body.courses.length, 33);
+      assert.equal((await raw("GET", "/v1/academy/courses")).body.courses.length, 35);
       const crs = (await raw("GET", "/v1/academy/courses/card-payments")).body; assert.ok(crs.quiz.every((q) => Object.keys(q).sort().join() === "options,question"), "answer key never sent");
       for (let i = 0; i < 4; i++) assert.equal((await A("POST", `/v1/academy/courses/card-payments/lessons/${i}/complete`)).status, 200);
       assert.equal((await A("POST", "/v1/academy/courses/card-payments/lessons/9/complete")).status, 404);
@@ -1554,6 +1554,27 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
         const m0 = await E("POST", "/v1/myths/check", { answers: { 1: false, 2: true, 3: false, 4: false, 5: false, 6: true, 7: false, 8: false, 9: true, 10: true } }); assert.equal(m0.body.correct, 10); assert.equal(m0.body.passed, true);
         assert.equal((await E("POST", "/v1/chargeback/used", { step: "checklist" })).status, 200);
         const ck = await E("POST", "/v1/academy/courses/chargeback-journey/tasks/check"); assert.equal(ck.body.tasks_done, 3, JSON.stringify(ck.body));
+      }
+      { // ISO 20022 lab and rails atlas
+        const I = await fresh();
+        for (const u of ["/v1/iso/mapping/questions", "/v1/iso/faults/questions", "/v1/rails/questions"]) assert.equal((await fetch(BASE + u)).status, 401, u);
+        const iso = await fetch(BASE + "/labs/iso20022"); assert.equal(iso.status, 200); const itx = await iso.text(); assert.ok(itx.includes("Simplified for learning") && itx.includes("FIToFICstmrCdtTrf") && itx.includes("CdtTrfTxInf"));
+        const rl = await fetch(BASE + "/labs/rails"); assert.equal(rl.status, 200); const rtx = await rl.text(); assert.ok(rtx.includes("3 December 2026") && rtx.includes("Pix") && rtx.includes("FedNow"));
+        const mq = await I("GET", "/v1/iso/mapping/questions"), fq = await I("GET", "/v1/iso/faults/questions"), rq = await I("GET", "/v1/rails/questions");
+        assert.equal(mq.body.questions.length, 8); assert.equal(fq.body.questions.length, 8); assert.equal(rq.body.questions.length, 10);
+        for (const g of [mq, fq, rq]) assert.ok(g.body.questions.every((x) => x.options.length === 4 && x.a === undefined && x.right === undefined), "no answers leak");
+        assert.equal((await I("POST", "/v1/iso/used", { step: "nope" })).status, 400); assert.equal((await I("POST", "/v1/rails/used", { step: "nope" })).status, 400);
+        for (const s2 of ["viewed", "pasted"]) assert.equal((await I("POST", "/v1/iso/used", { step: s2 })).status, 200);
+        assert.equal((await I("POST", "/v1/rails/used", { step: "viewed" })).status, 200);
+        // find correct positions by probing on separate accounts (each check costs one call)
+        const find = async (acct, path, n) => { const ans = {}; for (let pos = 0; pos < 4; pos++) { const probe = {}; for (let i = 1; i <= n; i++) probe[i] = pos; const r = await acct("POST", path, { answers: probe }); r.body.rows.forEach((w, i) => { if (w.correct) ans[i + 1] = pos; }); } return ans; };
+        const I2 = await fresh(), I3 = await fresh();
+        const am = await find(I2, "/v1/iso/mapping/check", 8), af = await find(I2, "/v1/iso/faults/check", 8), ar = await find(I3, "/v1/rails/check", 10);
+        assert.equal(Object.keys(am).length, 8); assert.equal(Object.keys(af).length, 8); assert.equal(Object.keys(ar).length, 10);
+        for (const a of [am, af, ar]) assert.ok(new Set(Object.values(a)).size >= 3, "positions vary");
+        assert.equal((await I("POST", "/v1/iso/mapping/check", { answers: am })).body.passed, true); assert.equal((await I("POST", "/v1/iso/faults/check", { answers: af })).body.passed, true); assert.equal((await I("POST", "/v1/rails/check", { answers: ar })).body.passed, true);
+        const c1 = await I("POST", "/v1/academy/courses/iso20022-basics/tasks/check"); assert.equal(c1.body.tasks_done, 4, JSON.stringify(c1.body));
+        const c2 = await I("POST", "/v1/academy/courses/payment-rails/tasks/check"); assert.equal(c2.body.tasks_done, 2, JSON.stringify(c2.body));
       }
       { // Troubleshooting casebook
         const K = await fresh();

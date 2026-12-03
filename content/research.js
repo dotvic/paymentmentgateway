@@ -398,4 +398,31 @@ Usually the money is taken first. The shop has to win to get it back.
 ## Try it
 
 Test yourself in the [myths deck](/labs/chargeback-myths) and practise choosing the right proof in the [evidence matcher](/labs/evidence-match). For the grown-up version read [the chargeback journey and what it costs](/knowledge/chargeback-journey-and-costs). This is an independent explainer, not affiliated with any card scheme.` },
+  { slug: "iso-20022-explained-a-form-with-labelled-boxes", title: "ISO 20022 explained: a form with labelled boxes", published_at: "2026-12-03T18:00:00Z", tags: ["explained simply", "messaging"], summary: "A payment message written as labelled boxes inside boxes, instead of squeezed fixed slots.",
+    markdown: `## The old way: a form with squeezed boxes
+
+Imagine a paper form with small boxes. The name box fits 35 letters. A long company name gets cut. The address has two lines, so a street with a long name is squeezed. Everything goes in a fixed place, whether it fits or not.
+
+## The new way: labelled boxes of any size
+
+**ISO 20022** is a way of writing payment messages with **labelled boxes inside boxes**. There is a box called *Debtor*, which means *the one who pays*. Inside it is a box called *Name*. Next to it is a box called *Account*. Each fact has its own label, so nothing is cut or guessed.
+
+## What is in a payment
+
+- A **cover box** that says what this message is and how many payments it holds.
+- For each payment: a **reference**, the **amount and its currency**, the **date**, **who pays**, **who gets paid**, **their banks** and **what it is for**.
+
+## Why people care
+
+- Computers can read labelled boxes without guessing, so checking and matching get easier.
+- Longer, cleaner names and details survive the trip.
+- But every bank has to move its old forms to the new boxes, which is the hard part.
+
+## Mistakes are small and common
+
+A tag not closed, an amount with no currency, a date written the wrong way round, an account number placed in the bank box. The lab lets you find them.
+
+## Try it
+
+Explore a pretend payment in the [ISO 20022 lab](/labs/iso20022) and read the [beginner guide](/knowledge/iso-20022-for-beginners). It uses real label names and a much smaller invented example, so it is a good map but not the full thing.` },
 ];
