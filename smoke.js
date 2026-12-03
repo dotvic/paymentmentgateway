@@ -1592,6 +1592,15 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
         const c1 = await I("POST", "/v1/academy/courses/iso20022-basics/tasks/check"); assert.equal(c1.body.tasks_done, 4, JSON.stringify(c1.body));
         const c2 = await I("POST", "/v1/academy/courses/payment-rails/tasks/check"); assert.equal(c2.body.tasks_done, 2, JSON.stringify(c2.body));
       }
+      { // Interview prep
+        for (const u of ["/labs/interview-prep", "/knowledge/payments-interview-preparation"]) assert.equal((await fetch(BASE + u)).status, 200, u);
+        const iv = await (await fetch(BASE + "/v1/interview/questions")).json();
+        assert.equal(iv.cards.length, 48); assert.equal(iv.categories.length, 6);
+        assert.ok(iv.cards.every((c) => c.question.endsWith("?") || c.question.endsWith(".")) && iv.cards.every((c) => c.answer.length > 80 && c.points.length >= 3 && iv.categories.includes(c.category)));
+        assert.equal(new Set(iv.cards.map((c) => c.id)).size, 48);
+        for (const c of iv.categories) assert.equal(iv.cards.filter((x) => x.category === c).length, 8, c);
+        const ph = await (await fetch(BASE + "/labs/interview-prep")).text(); assert.ok(ph.includes("Mock interview") && ph.includes("in our own words"));
+      }
       { // Spec starter
         const S = await fresh();
         assert.equal((await fetch(BASE + "/v1/spec/generate", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).status, 401);

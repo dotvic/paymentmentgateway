@@ -1910,6 +1910,37 @@ Rules you do not own: limits, currencies, retention, who approves large refunds.
 
 ## Try it
 The [spec starter](/labs/spec-starter) builds this skeleton from a few choices and can save matching checks as [saved scenarios](/labs/scenarios). It is a starting point: replace the invented details with your own rules. See also [payment rails compared](/knowledge/payment-rails-compared) for the rail you are specifying for, and [idempotency and safe retries](/knowledge/idempotency-and-retries).` });
+pages.push({ slug: "payments-interview-preparation", title: "Preparing for a payments interview", category: "Concepts", summary: "What payments interviews ask, how to structure answers, and a two-week practice plan.", markdown: `Payments interviews test whether you understand how money and messages move, and whether you can think clearly when something goes wrong. This guide is a plain plan, not a script.
+
+## What gets asked
+- **Basics.** Issuer and acquirer, authorisation, capture and settlement, refunds and voids, interchange.
+- **Risk and disputes.** Chargebacks, strong authentication, fraud versus approval rate, evidence.
+- **Engineering.** Safe retries, idempotency, webhooks, keeping card data out of systems, testing.
+- **Rails and messages.** Push and pull, instant versus batch, gross versus net, message standards.
+- **Analyst and product.** Writing requirements, working with constraints, measuring a checkout, explaining things simply.
+- **Scenarios.** A double charge, a drop in approvals, doubled chargebacks, a missing settlement.
+
+## How to answer
+1. **Start with the picture.** One or two sentences on what the thing is.
+2. **Then the detail that matters.** Who is involved, what moves, when.
+3. **Then the risk.** What can go wrong and how you would handle it.
+4. **Use your own example.** A real situation beats a perfect definition.
+
+For scenario questions, think out loud in order: confirm the facts, find where it started, check what changed, fix the customer, then the cause, then prevention.
+
+For behavioural questions use situation, task, action, result, and keep it to a couple of minutes.
+
+## A two-week practice plan
+- **Days 1 to 3.** Question cards in the basics category, plus glossary cards each day.
+- **Days 4 to 7.** Your role's categories: risk, engineering or analyst. Do one mock interview each day.
+- **Days 8 to 10.** Scenario cards and the [casebook](/labs/casebook).
+- **Days 11 to 14.** Mixed mock interviews. Say your answers out loud and time them.
+
+## Be honest
+Say what you do not know and how you would find out. Interviewers value clear thinking over memorised words, and rules differ by region, network and bank.
+
+## Try it
+Use the [interview prep lab](/labs/interview-prep), follow a [learning path](/academy/paths) and check your level with the [placement test](/academy/placement).` });
 pages.forEach((p, i) => { p.order = i; });
 const bySlug = Object.fromEntries(pages.map((p) => [p.slug, p]));
 module.exports = { pages, bySlug, TERMS };

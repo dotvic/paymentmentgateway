@@ -49,7 +49,7 @@ module.exports = function ({ html, ctx, UI, esc }) {
 <div class="pgrid">${cards}</div>
 <h2>Course map</h2><p class="hint">Every course and the paths it belongs to. A dot means the course is part of that path.</p>
 <div class="wrap"><table class="mt"><thead><tr><th>Course</th><th>Level</th>${P.map((p) => `<th title="${esc(p.title)}">${esc(p.title.split(" ")[0])}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
-<p class="hint">Columns, left to right: ${P.map((p) => esc(p.title)).join(", ")}. Paths are suggestions, not requirements, and certificates are proof of completion rather than accredited qualifications.</p>`;
+<p class="hint">Columns, left to right: ${P.map((p) => esc(p.title)).join(", ")}. Preparing for interviews? Try the <a href="/labs/interview-prep">interview prep lab</a>. Paths are suggestions, not requirements, and certificates are proof of completion rather than accredited qualifications.</p>`;
     const script = `var PATHS=${JSON.stringify(PATHS.map((p) => ({ id: p.id, courses: p.courses })))};
 if(Z.hasKey())Z.api('GET','/v1/academy/progress').then(function(r){if(r.status!==200)return;var by={};(r.body.courses||[]).forEach(function(s){by[s.course_id]=s;});
 PATHS.forEach(function(p){var done=0,next=null;p.courses.forEach(function(id){var s=by[id],e=document.querySelector('[data-path="'+p.id+'"] [data-c="'+id+'"]');if(!s||!e)return;if(s.complete){done++;e.textContent='Completed';}else{var n=s.lessons_done.length+s.tasks_done;if(n>0)e.textContent='In progress';if(!next)next=id;}});
