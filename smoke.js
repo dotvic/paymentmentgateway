@@ -1555,6 +1555,22 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
         assert.equal((await E("POST", "/v1/chargeback/used", { step: "checklist" })).status, 200);
         const ck = await E("POST", "/v1/academy/courses/chargeback-journey/tasks/check"); assert.equal(ck.body.tasks_done, 3, JSON.stringify(ck.body));
       }
+      { // Learning paths and placement test
+        for (const u of ["/academy/paths", "/academy/placement"]) { const r = await fetch(BASE + u); assert.equal(r.status, 200, u); }
+        const lp = await (await fetch(BASE + "/v1/learning-paths")).json(); assert.equal(lp.paths.length, 6);
+        const ids = new Set((await (await fetch(BASE + "/v1/academy/courses")).json()).courses.map((c) => c.id));
+        for (const p of lp.paths) { assert.ok(p.courses.length >= 6); for (const c of p.courses) assert.ok(ids.has(c.id), c.id); }
+        const pq = await (await fetch(BASE + "/v1/placement/questions")).json(); assert.equal(pq.questions.length, 12);
+        assert.ok(pq.questions.every((x) => x.options.length === 4 && x.a === undefined && x.right === undefined && x.why === undefined));
+        const post = async (answers) => { const r = await fetch(BASE + "/v1/placement/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answers }) }); return { status: r.status, body: await r.json() }; };
+        assert.equal((await post(null)).status, 400);
+        const none = await post({}); assert.equal(none.status, 200); assert.equal(none.body.score, 0); assert.equal(none.body.level, "Beginner"); assert.equal(none.body.path.id, "foundations");
+        const key = {}; none.body.rows.forEach((x) => { assert.ok(x.right && x.why); });
+        const ans = {}; for (let pos = 0; pos < 4; pos++) { const probe = {}; for (let i = 1; i <= 12; i++) probe[i] = pos; (await post(probe)).body.rows.forEach((w, i) => { if (w.correct) ans[i + 1] = pos; }); }
+        assert.equal(Object.keys(ans).length, 12); assert.ok(new Set(Object.values(ans)).size >= 3);
+        const full = await post(ans); assert.equal(full.body.score, 12); assert.equal(full.body.level, "Advanced");
+        assert.ok(full.body.areas.every((a) => a.got === a.of));
+      }
       { // ISO 20022 lab and rails atlas
         const I = await fresh();
         for (const u of ["/v1/iso/mapping/questions", "/v1/iso/faults/questions", "/v1/rails/questions"]) assert.equal((await fetch(BASE + u)).status, 401, u);
