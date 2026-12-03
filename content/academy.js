@@ -751,8 +751,8 @@ module.exports = [
     ],
     tasks: [
       T("open", "Check one deck of the casebook.", "Open the casebook, answer a deck and press Check answers.", (a) => !!(a.casebook && a.casebook.did && a.casebook.did.checked)),
-      T("deck", "Pass any deck.", "Five of six right passes a deck.", (a) => !!(a.casebook && a.casebook.did && (a.casebook.did.deck_a || a.casebook.did.deck_b || a.casebook.did.deck_c || a.casebook.did.deck_d || a.casebook.did.deck_e))),
-      T("all", "Pass all five decks.", "Responses, chip, messages, settlement and PIN decks.", (a) => !!(a.casebook && a.casebook.did && a.casebook.did.deck_a && a.casebook.did.deck_b && a.casebook.did.deck_c && a.casebook.did.deck_d && a.casebook.did.deck_e)),
+      T("deck", "Pass any deck.", "Five of six right passes a deck.", (a) => !!(a.casebook && a.casebook.did && (a.casebook.did.deck_a || a.casebook.did.deck_b || a.casebook.did.deck_c || a.casebook.did.deck_d || a.casebook.did.deck_e || a.casebook.did.deck_f))),
+      T("all", "Pass all six decks.", "Responses, chip, messages, settlement, PIN and exceptions decks.", (a) => !!(a.casebook && a.casebook.did && a.casebook.did.deck_a && a.casebook.did.deck_b && a.casebook.did.deck_c && a.casebook.did.deck_d && a.casebook.did.deck_e && a.casebook.did.deck_f)),
       T("perfect", "Get a perfect deck.", "All six cases right in one deck.", (a) => !!(a.casebook && a.casebook.did && a.casebook.did.perfect)),
     ] },
   { id: "chip-data-bits-and-requests", title: "Chip data: status bits and requests", level: "Intermediate", minutes: 35, summary: "How chip systems pack many facts into a few bytes, how to read a status word bit by bit, and how to build a tag, length, value request by hand.",

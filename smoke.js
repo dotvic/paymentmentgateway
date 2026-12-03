@@ -1592,13 +1592,23 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
         const c1 = await I("POST", "/v1/academy/courses/iso20022-basics/tasks/check"); assert.equal(c1.body.tasks_done, 4, JSON.stringify(c1.body));
         const c2 = await I("POST", "/v1/academy/courses/payment-rails/tasks/check"); assert.equal(c2.body.tasks_done, 2, JSON.stringify(c2.body));
       }
+      { // Case of the week
+        assert.equal((await fetch(BASE + "/casebook/week")).status, 200);
+        const w = await (await fetch(BASE + "/v1/casebook/week")).json();
+        assert.equal(w.total, 36); assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(w.week_starting)); assert.equal(w.case.options.length, 4); assert.ok(w.case.trace.length >= 2 && w.case.answer === undefined && w.case.why === undefined);
+        const wp = async (answer) => { const r = await fetch(BASE + "/v1/casebook/week/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answer }) }); return { status: r.status, body: await r.json() }; };
+        assert.equal((await wp(9)).status, 400); assert.equal((await wp("x")).status, 400);
+        const right = (await wp(0)).body.answer_index; assert.ok(right >= 0 && right <= 3);
+        const hit = await wp(right); assert.equal(hit.body.correct, true); assert.ok(hit.body.why);
+        assert.equal((await wp((right + 1) % 4)).body.correct, false);
+      }
       { // Troubleshooting casebook
         const K = await fresh();
         const flow = await fetch(BASE + "/casebook/flowchart.svg"); assert.equal(flow.status, 200); assert.ok((flow.headers.get("content-type") || "").includes("image/svg+xml")); const svg = await flow.text(); assert.ok(svg.includes("<svg") && svg.includes("Troubleshooting flowchart") && svg.includes("8. Act and write it down"));
         assert.equal((await fetch(BASE + "/v1/casebook")).status, 401);
         const real = {};
-        for (const d of ["a", "b", "c", "d", "e"]) {
-          const g = await K("GET", "/v1/casebook?deck=" + d); assert.equal(g.status, 200); assert.equal(g.body.cases.length, 6); assert.equal(g.body.decks.length, 5);
+        for (const d of ["a", "b", "c", "d", "e", "f"]) {
+          const g = await K("GET", "/v1/casebook?deck=" + d); assert.equal(g.status, 200); assert.equal(g.body.cases.length, 6); assert.equal(g.body.decks.length, 6);
           assert.ok(g.body.cases.every((c) => c.options.length === 4 && c.trace.length >= 2 && c.answer === undefined && c.why === undefined), "no answers leaked");
           real[d] = g.body.cases;
         }

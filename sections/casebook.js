@@ -1,5 +1,5 @@
 "use strict";
-// Troubleshooting casebook: 24 invented traces in four decks, each with a "what went wrong?" question, plus a downloadable
+// Troubleshooting casebook: 36 invented traces in six decks, each with a "what went wrong?" question, plus a downloadable
 // troubleshooting flowchart (SVG). All identifiers, numbers and log lines are made up for the lab. No card data is involved.
 
 module.exports = function ({ html, ctx, UI, esc }) {
@@ -48,6 +48,14 @@ module.exports = function ({ html, ctx, UI, esc }) {
       ["The PIN in the log", ["DEBUG 14:02:11 verify request pan=...1111 pin=2580", "DEBUG 14:02:11 module response: match", "note: debug level was left on after a test"], "What is the problem?", "A clear PIN was written to a log, which must never happen, even in tests", ["The PIN matched, so nothing is wrong", "The log level is too low", "The card number should be shown in full"], "Clear PINs may exist only inside secure hardware. Anything that can appear in a log, a trace or a screenshot must not contain one."],
       ["The customer changed their PIN", ["10 Nov: customer sets new PIN at the bank app", "11 Nov: new PIN typed at ATM: decline, PIN mismatch, tries 1 of 3", "11 Nov: old PIN typed at ATM: approved", "issuer note: offset record dated 2 Mar"], "Why does the old PIN still work?", "The stored offset was not updated when the customer changed their PIN", ["The ATM keeps a copy of the old PIN", "The new PIN was too short", "The block was cached"], "Changing a PIN means working out and storing a new offset. If the old one stays, the old PIN is what the module checks."],
     ] },
+    { id: "f", title: "Payment exceptions", blurb: "Wrong beneficiary, duplicates, late returns, cut-offs and short payments.", cases: [
+      ["Paid the wrong person", ["12:00:03 instant credit transfer 900.00 creditor_account=XX00TEST0000123456", "12:00:05 status: accepted and completed", "12:07:40 payer: one digit was wrong, the money went to a different customer", "12:08:10 bank: return request sent to the receiving bank"], "Why can the bank not simply take the money back?", "Instant payments are designed to be final, so a return needs the receiving side to agree", ["The bank forgot to log the payment", "Instant payments can only be reversed after 90 days", "The amount was too large to reverse"], "Fast and final go together. A recall is a request, and the receiving bank and its customer decide. Checking the name before sending is the real protection."],
+      ["The file that arrived twice", ["02:00 batch credit_run_0412 received: 1,200 payments, total 480,000.00", "02:30 batch credit_run_0412 received: 1,200 payments, total 480,000.00", "02:31 processing: both files accepted", "06:00 customers report being paid twice"], "Which check was missing?", "A duplicate-file check on the file reference, count and total", ["A faster upload connection", "A limit on payments per file", "Encryption of the file name"], "Batch senders and receivers compare file references and control totals so that an accidental second send is stopped before it pays anyone twice."],
+      ["The debit that came back weeks later", ["3 Mar: pull debit collected 59.00 from account ending 4321, permission ref MND-77", "24 Apr: debit returned, reason: unauthorised", "24 Apr: merchant account debited 59.00 plus a return fee"], "Why could the debit return so late?", "Pull payments carry a return period in which the payer can say they did not give permission", ["The merchant sent it twice", "Banks settle pull payments only after 50 days", "The rail was down in March"], "Because the payee asks for the money, the payer is given time to dispute it. On some rails that period is weeks long, so keep the signed permission."],
+      ["The reference that vanished", ["payer types reference: INV-2026-0412 April rent units 7 and 8 plus deposit", "receiving system: remittance field limited to 35 characters", "received reference: INV-2026-0412 April rent uni", "finance: cannot match the payment to invoices 7 and 8"], "What happened?", "A short free-text field cut off the long reference, so the matching details were lost", ["The payer typed the invoice number wrongly", "The payment was sent in the wrong currency", "The payment is still in transit"], "Older formats have small fixed fields. Richer message formats and structured references keep invoice details intact."],
+      ["Friday payment, Monday arrival", ["Fri 17:40 batch credit transfer submitted for same-day payment", "bank note: same-day cut-off is 16:00", "Mon 09:10 credits posted to beneficiaries", "supplier: payment promised for Friday arrived on Monday"], "Why did it arrive on Monday?", "It missed the same-day cut-off, and batch rails do not settle at weekends", ["The supplier's bank lost it", "Batch payments always take a full week", "The amount was too small for same-day"], "Cut-off times and business days decide when a batch payment settles. For a Friday evening deadline you would need an instant or large-value route."],
+      ["Short by 18 euro", ["payer instructs 1,000.00 USD to a euro account", "intermediary converts at 0.9100, which gives 910.00 EUR", "intermediary bank fee deducted: 18.00 EUR", "beneficiary receives 892.00 EUR, invoice expects 910.00 EUR"], "Why is the beneficiary short?", "An intermediary bank took a fee from the amount on the way, after the conversion", ["The beneficiary's bank rounded the amount down", "The payer typed 900 instead of 1,000", "Cross-border payments always lose two percent"], "International payments can cross several banks, and each may take a fee unless the payer chose to cover all charges. The charge bearer setting says who pays."],
+    ] },
   ];
 
   // Correct answers are stored first; build the shown order deterministically so the right answer is not always in one spot.
@@ -88,7 +96,7 @@ module.exports = function ({ html, ctx, UI, esc }) {
   const css = `<style>.deck{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.deck button.on{background:#6b5fd6;color:#fff}.case{border:1px solid var(--line,#e3e7ef);border-radius:10px;padding:12px;margin:12px 0}.trace{background:#14122b;color:#e9e6ff;padding:10px;border-radius:8px;font-family:ui-monospace,Menlo,monospace;font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap;margin:8px 0}.opt{display:block;margin:6px 0;cursor:pointer}.opt input{width:auto;margin-right:6px}.good{color:#1b7a3d}.bad{color:#b3261e}.why{margin-top:6px}</style>`;
   function page() {
     const body = `${css}<div class="crumbs"><a href="/labs">Payment Labs</a> / Troubleshooting casebook</div><h1>Troubleshooting casebook</h1>
-<p class="lede">Real problems rarely announce themselves. Each case shows a short trace from an invented system and asks what went wrong. Five decks of six cases; five right in a deck passes it. All data is made up.</p>
+<p class="lede">Real problems rarely announce themselves. Each case shows a short trace from an invented system and asks what went wrong. Six decks of six cases; five right in a deck passes it. All data is made up. Short on time? Try the <a href="/casebook/week">case of the week</a>.</p>
 <div class="panel"><strong>Take the flowchart with you</strong><p class="hint">A one page checklist of the order to look at things in. <a href="/casebook/flowchart.svg" download="zanboxx-troubleshooting-flowchart.svg">Download the flowchart (SVG)</a> or <a href="/casebook/flowchart.svg" target="_blank" rel="noopener">view it</a>.</p></div>
 <div class="deck" id="dk"></div><div id="cs"></div><p><button class="primary" type="button" id="go">Check answers</button> <span id="cm" class="hint"></span></p>
 <p class="hint">Related: <a href="/academy/troubleshooting-casebook">Troubleshooting course</a>, <a href="/labs/messages">Messaging explorer</a>, <a href="/decline-codes">Decline codes</a>.</p>`;
@@ -100,12 +108,40 @@ $('cs').innerHTML=CASES.map(function(c,i){return '<div class="case" id="c'+(i+1)
 $('go').onclick=async function(){var a={};for(var i=1;i<=CASES.length;i++){var e=document.querySelector('input[name=q'+i+']:checked');if(e)a[i]=Number(e.value);}var r=await call('POST','/v1/casebook/check',{deck:CUR,answers:a});if(r.status!==200){$('cm').textContent=Z.msg(r);return;}$('cm').textContent=r.body.correct+' of '+r.body.total+(r.body.passed?': deck passed':': keep going (5 needed)');r.body.rows.forEach(function(w,i){var el=$('w'+(i+1));if(!w.answered){el.innerHTML='';return;}el.innerHTML='<span class="'+(w.correct?'good':'bad')+'">'+(w.correct?'Right. ':'Not quite. ')+'</span>'+Z.esc(w.why);});load2();};
 async function load2(){var r=await call('GET','/v1/casebook?deck='+CUR);if(r.status===200){DECKS=r.body.decks;tabs();}}
 if(Z.hasKey())load();else $('cm').textContent='Create a test key to start.';`;
-    return UI.shell({ title: "Troubleshooting casebook – Zanboxx", description: "Read short traces from invented systems and work out what went wrong. Five decks of six cases, plus a troubleshooting flowchart.", active: "labs", body, script });
+    return UI.shell({ title: "Troubleshooting casebook – Zanboxx", description: "Read short traces from invented systems and work out what went wrong. Six decks of six cases, plus a troubleshooting flowchart.", active: "labs", body, script });
+  }
+
+  // Case of the week: one case from all decks, chosen by the calendar week (weeks start on Monday, UTC). Public and stateless.
+  const weekHits = new Map();
+  const ALL = []; DECKS.forEach((d, di) => BUILT[di].forEach((c) => ALL.push({ c, deck: d.title })));
+  function weekCase() {
+    const n = Math.floor((Date.now() - 4 * 86400e3) / (7 * 86400e3)), x = ALL[n % ALL.length];
+    return { n: (n % ALL.length) + 1, total: ALL.length, start: new Date(n * 7 * 86400e3 + 4 * 86400e3).toISOString().slice(0, 10), c: x.c, deck: x.deck };
+  }
+  function weekPage() {
+    const body = `${css}<div class="crumbs"><a href="/labs/casebook">Troubleshooting casebook</a> / Case of the week</div><h1>Case of the week</h1>
+<p class="lede">One invented trace a week, from any deck. Read it, choose what went wrong and see the reason. No account needed, and nothing is stored. All data is made up.</p>
+<div class="case"><div class="hint" id="wk"></div><h3 id="wt" style="margin:6px 0"></h3><div id="wc"></div></div>
+<p><button class="primary" type="button" id="go">Check my answer</button> <span id="cm" class="hint"></span></p><div id="wr" class="case" hidden></div>
+<p class="hint">Want more? The <a href="/labs/casebook">casebook</a> has six decks of six cases.</p>`;
+    const script = `function $(i){return document.getElementById(i);}var W=null;
+fetch('/v1/casebook/week').then(function(r){return r.json();}).then(function(b){W=b;$('wk').textContent='Week starting '+b.week_starting+' · from the deck: '+b.deck;$('wt').textContent=b.case.title;$('wc').innerHTML='<div class="trace">'+Z.esc(b.case.trace.join(String.fromCharCode(10)))+'</div><p>'+Z.esc(b.case.q)+'</p>'+b.case.options.map(function(o,j){return '<label class="opt"><input type="radio" name="w" value="'+j+'"> '+Z.esc(o)+'</label>';}).join('');}).catch(function(){$('cm').textContent='Could not load the case.';});
+$('go').onclick=function(){var e=document.querySelector('input[name=w]:checked');if(!e){$('cm').textContent='Choose an answer first.';return;}
+fetch('/v1/casebook/week/check',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({answer:Number(e.value)})}).then(function(r){return r.json().then(function(b){return {s:r.status,b:b};});}).then(function(x){if(x.s!==200){$('cm').textContent=(x.b.error&&x.b.error.message)||'Something went wrong.';return;}$('cm').textContent='';$('wr').hidden=false;$('wr').innerHTML='<strong class="'+(x.b.correct?'good':'bad')+'">'+(x.b.correct?'Correct.':'Not quite.')+'</strong> The right answer: '+Z.esc(W.case.options[x.b.answer_index])+'. '+Z.esc(x.b.why);});};`;
+    return UI.shell({ title: "Case of the week – Zanboxx", description: "One invented payment trace a week. Work out what went wrong.", active: "labs", body, script });
   }
 
   return {
     async handle(req, res, path, m) {
       if (m === "GET" && path === "/labs/casebook") { html(res, 200, page()); return true; }
+      if (m === "GET" && path === "/casebook/week") { html(res, 200, weekPage()); return true; }
+      if (m === "GET" && path === "/v1/casebook/week") { const w = weekCase(); send(res, 200, { week_starting: w.start, number: w.n, total: w.total, deck: w.deck, case: { title: w.c.title, trace: w.c.trace, q: w.c.q, options: w.c.options } }); return true; }
+      if (m === "POST" && path === "/v1/casebook/week/check") {
+        if (ctx.limited(weekHits, ctx.clientIp(req), 60, 3600e3)) throw bad(429, "rate_limited", "Too many attempts. Try again later.");
+        const b = await readBody(req), v = b.answer, w = weekCase();
+        if (!Number.isInteger(v) || v < 0 || v > 3) throw bad(400, "invalid_request", "answer must be a whole number from 0 to 3");
+        send(res, 200, { correct: v === w.c.answer, answer_index: w.c.answer, why: w.c.why }); return true;
+      }
       if (m === "GET" && path === "/casebook/flowchart.svg") { res.writeHead(200, { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "public, max-age=3600" }); res.end(flowSvg()); return true; }
       if (!path.startsWith("/v1/casebook")) return false;
       const acc = ctx.authed(req), t = st(acc);
@@ -117,7 +153,7 @@ if(Z.hasKey())load();else $('cm').textContent='Create a test key to start.';`;
       }
       if (m === "POST" && path === "/v1/casebook/check") {
         const b = await readBody(req), di = deckIndex(String(b.deck || ""));
-        if (di < 0) throw bad(400, "invalid_request", "deck must be a, b, c, d or e");
+        if (di < 0) throw bad(400, "invalid_request", "deck must be a, b, c, d, e or f");
         if (!b.answers || typeof b.answers !== "object") throw bad(400, "invalid_request", "answers must be an object");
         let correct = 0;
         const rows = BUILT[di].map((c, i) => {
