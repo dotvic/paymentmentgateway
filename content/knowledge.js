@@ -1887,6 +1887,29 @@ Instant usually means final. Pull needs permission and usually comes with a retu
 
 ## Try it
 Compare them in the [rails atlas](/labs/rails) and test yourself on ten cases. See the [chargeback journey](/labs/chargeback-journey) for how card disputes work, and the [ISO 20022 lab](/labs/iso20022) for how many of these systems describe payments.` });
+pages.push({ slug: "writing-payment-requirements", title: "Writing payment requirements", category: "Concepts", summary: "A user story, Given/When/Then criteria, exceptions, a non-functional checklist and open questions for payment features.", markdown: `Good payment requirements are short, testable and honest about what can go wrong. This guide gives a shape you can reuse.
+
+## 1. User story
+Who wants what, and why. *As a shopper, I want to pay by card so that I can finish checkout quickly.* Name the party carefully: payer, merchant, bank and operations team have different needs.
+
+## 2. Acceptance criteria in Given / When / Then
+- **Given** a card that cannot cover the amount
+- **When** the payment is submitted
+- **Then** it is declined with the insufficient-funds code and the customer can choose another way to pay
+
+Write the happy path first. Then add declines, retries, duplicates and refunds.
+
+## 3. Exceptions
+Timeouts after sending, repeated requests, responses that arrive late, limits, cut-off times, name mismatches, returns. For each, say what the system does and what the person sees.
+
+## 4. Non-functional checklist
+Safe repeats (idempotency), no card numbers or PINs in logs, test data only, timeouts and retry limits, an audit record for every state change, rate limits and clear errors.
+
+## 5. Open questions
+Rules you do not own: limits, currencies, retention, who approves large refunds. Put them in writing and name an owner.
+
+## Try it
+The [spec starter](/labs/spec-starter) builds this skeleton from a few choices and can save matching checks as [saved scenarios](/labs/scenarios). It is a starting point: replace the invented details with your own rules. See also [payment rails compared](/knowledge/payment-rails-compared) for the rail you are specifying for, and [idempotency and safe retries](/knowledge/idempotency-and-retries).` });
 pages.forEach((p, i) => { p.order = i; });
 const bySlug = Object.fromEntries(pages.map((p) => [p.slug, p]));
 module.exports = { pages, bySlug, TERMS };

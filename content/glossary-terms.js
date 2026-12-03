@@ -446,4 +446,8 @@ module.exports = [
   ["Payment rail", "The route that payment instructions and money take between banks, such as a card network, a batch transfer scheme or an instant payment system."],
   ["Gross settlement", "Settling each payment on its own, one by one, usually in real time."],
   ["Net settlement", "Settling the balance of many payments together at set times."],
+  ["User story", "A short statement of who wants something and why, such as a shopper who wants to pay by card to finish checkout quickly."],
+  ["Acceptance criteria", "Testable statements that say when a feature is done, often written in Given, When, Then form."],
+  ["Given-When-Then", "A way to write a criterion: the starting situation, the action, and the expected result."],
+  ["Non-functional requirement", "A quality that applies to the whole feature, such as safety, speed, logging, audit or limits, rather than one behaviour."],
 ];

@@ -7,7 +7,7 @@ const WH_SECRET = "whsec_test_secret";
 const srv = spawn("node", ["server.js"], {
   env: {
     ...process.env, PORT, DATA_FILE: `/tmp/dryrun-test-${Date.now()}.json`, ALLOW_PRIVATE_WEBHOOKS: "1", RETRY_MS: "0,200", SETTLE_DELAY_MS: "300", DISPUTE_REVIEW_DELAY_MS: "300",
-    SIGNUPS_PER_HOUR: "200", MAIL_IP_PER_HOUR: "100", EMAIL_API_KEY: "re_test", EMAIL_FROM: "Zanboxx <login@example.test>", EMAIL_API_BASE: `http://127.0.0.1:${MAIL_PORT}`,
+    SIGNUPS_PER_HOUR: "230", MAIL_IP_PER_HOUR: "100", EMAIL_API_KEY: "re_test", EMAIL_FROM: "Zanboxx <login@example.test>", EMAIL_API_BASE: `http://127.0.0.1:${MAIL_PORT}`,
     ADMIN_TOKEN: "admsmoke", ELEVENLABS_API_KEY: "el-mock", ELEVENLABS_API_BASE: `http://127.0.0.1:${AI_PORT}`, AUDIO_DIR: `/tmp/zanboxx-audio-${Date.now()}`, STRIPE_SECRET_KEY: "sk_test_mock", STRIPE_PRICE_ID: "price_test_1", STRIPE_WEBHOOK_SECRET: WH_SECRET, ANTHROPIC_API_KEY: "sk-ant-mock", ANTHROPIC_API_BASE: `http://127.0.0.1:${AI_PORT}`, TUTOR_MODEL: "mock-model",
     STRIPE_API_BASE: `http://127.0.0.1:${STRIPE_PORT}`, PUBLIC_URL: "https://example.test", PRO_PRICE_LABEL: "EUR 19 per month",
     OPERATOR_NAME: "Test Operator Ltd", OPERATOR_ADDRESS: "1 Test Street", CONTACT_EMAIL: "legal@example.test",
@@ -1110,7 +1110,7 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
       // academy
       const acct = (await raw("POST", "/v1/accounts")).body.api_key, A = (m, p, b) => raw(m, p, b, acct);
       assert.equal((await raw("GET", "/v1/academy/progress")).status, 401);
-      assert.equal((await raw("GET", "/v1/academy/courses")).body.courses.length, 35);
+      assert.equal((await raw("GET", "/v1/academy/courses")).body.courses.length, 36);
       const crs = (await raw("GET", "/v1/academy/courses/card-payments")).body; assert.ok(crs.quiz.every((q) => Object.keys(q).sort().join() === "options,question"), "answer key never sent");
       for (let i = 0; i < 4; i++) assert.equal((await A("POST", `/v1/academy/courses/card-payments/lessons/${i}/complete`)).status, 200);
       assert.equal((await A("POST", "/v1/academy/courses/card-payments/lessons/9/complete")).status, 404);
@@ -1591,6 +1591,20 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
         assert.equal((await I("POST", "/v1/iso/mapping/check", { answers: am })).body.passed, true); assert.equal((await I("POST", "/v1/iso/faults/check", { answers: af })).body.passed, true); assert.equal((await I("POST", "/v1/rails/check", { answers: ar })).body.passed, true);
         const c1 = await I("POST", "/v1/academy/courses/iso20022-basics/tasks/check"); assert.equal(c1.body.tasks_done, 4, JSON.stringify(c1.body));
         const c2 = await I("POST", "/v1/academy/courses/payment-rails/tasks/check"); assert.equal(c2.body.tasks_done, 2, JSON.stringify(c2.body));
+      }
+      { // Spec starter
+        const S = await fresh();
+        assert.equal((await fetch(BASE + "/v1/spec/generate", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).status, 401);
+        const pg = await fetch(BASE + "/labs/spec-starter"); assert.equal(pg.status, 200); assert.ok((await pg.text()).includes("Spec starter"));
+        assert.equal((await S("POST", "/v1/spec/generate", { template: "nope" })).status, 400);
+        const g = await S("POST", "/v1/spec/generate", { template: "purchase", feature: "Checkout <b>pay</b>", actor: "a shopper", goal: "I can pay", edge: ["funds", "retry"] });
+        assert.equal(g.status, 200); assert.ok(g.body.markdown.includes("# Checkout b pay /b") && g.body.markdown.includes("Given") && g.body.markdown.includes("Then") && !g.body.markdown.includes("<b>"));
+        assert.equal(g.body.criteria.length, 3); assert.deepEqual(g.body.scenarios, ["approve", "funds"]);
+        const inst = await S("POST", "/v1/spec/generate", { template: "instant", edge: ["name"] }); assert.equal(inst.status, 200); assert.deepEqual(inst.body.scenarios, []); assert.ok(inst.body.markdown.includes("No sandbox calls"));
+        const sv = await S("POST", "/v1/spec/scenarios", { template: "refund", edge: ["over"] }); assert.equal(sv.status, 200); assert.equal(sv.body.added.length, 2);
+        const sv2 = await S("POST", "/v1/spec/scenarios", { template: "refund", edge: ["over"] }); assert.equal(sv2.body.added.length, 0);
+        const sc = await S("GET", "/v1/scenarios"); assert.ok(sc.body.scenarios.some((x) => x.name === "Spec: over-refund rejected"));
+        const ck = await S("POST", "/v1/academy/courses/payment-requirements/tasks/check"); assert.equal(ck.body.tasks_done, 2, JSON.stringify(ck.body));
       }
       { // Case of the week
         assert.equal((await fetch(BASE + "/casebook/week")).status, 200);

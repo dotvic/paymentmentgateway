@@ -857,4 +857,21 @@ module.exports = [
       T("viewed", "Open the Rails atlas.", "Visit the lab with a test key.", (a) => !!(a.rails && a.rails.did && a.rails.did.viewed)),
       T("pass", "Pass the which-rail scenarios.", "7 of 10.", (a) => !!(a.rails && a.rails.did && a.rails.did.pass)),
     ] },
+  { id: "payment-requirements", title: "Writing payment requirements", level: "Beginner", minutes: 25, summary: "How analysts and product owners turn a payment idea into clear requirements: a user story, Given/When/Then criteria, exceptions, non-functional needs and open questions.",
+    lessons: [
+      { title: "Start with a story", md: "A **user story** says who wants what and why: *As a shopper, I want to pay by card so that I can finish checkout quickly.* It keeps the team focused on the outcome, not the screen. For payments, name the party clearly: the payer, the merchant, the bank or the operations team are different people with different needs." },
+      { title: "Criteria you can test", md: "**Acceptance criteria** say when the story is done. The **Given / When / Then** shape keeps them testable: *Given* a card that cannot cover the amount, *When* the payment is submitted, *Then* it is declined with the right code and the customer is offered another way to pay. Write the happy path first, then the declines, retries and duplicates." },
+      { title: "Exceptions, checks and questions", md: "Payments fail in ordinary ways: timeouts, repeats, late responses, limits, name mismatches, cut-offs. List them as **exceptions**. Add a **non-functional checklist** (safe repeats, no secrets in logs, audit trail, timeouts, rate limits) and keep a list of **open questions** for the people who own the rules. The spec starter lab builds this skeleton for you and can turn some criteria into saved test scenarios." },
+    ],
+    quiz: [
+      Q("What does a user story state?", ["Who wants what and why", "Which database to use", "The server's IP address", "The test results"], 0, "It names the person, the goal and the reason."),
+      Q("What does the Given part of Given/When/Then describe?", ["The starting situation", "The final result", "The button colour", "The test report"], 0, "Given sets the scene, When is the action, Then is the result."),
+      Q("Which is a good acceptance criterion?", ["Given a card with too little balance, when the payment is submitted, then it is declined with the insufficient-funds code", "The payment should work well", "Make it fast", "Customers will be happy"], 0, "It is specific and can be tested."),
+      Q("Why list exceptions?", ["Payments fail in ordinary ways that need a defined response", "To make the document longer", "Because the API forbids success", "To avoid testing"], 0, "Timeouts, duplicates and declines must be handled on purpose."),
+      Q("Which belongs on a non-functional checklist?", ["No card numbers or PINs in logs", "The font of the receipt", "The colour of the logo", "The name of the sprint"], 0, "It is a quality that applies to the whole feature."),
+    ],
+    tasks: [
+      T("generated", "Generate a spec in the spec starter.", "Open the lab, press Generate spec.", (a) => !!(a.spec && a.spec.did && a.spec.did.generated)),
+      T("saved", "Save a matching test scenario.", "Use Save matching test scenarios on the purchase or refund template.", (a) => !!(a.spec && a.spec.did && a.spec.did.saved)),
+    ] },
 ];

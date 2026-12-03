@@ -34,6 +34,7 @@ module.exports = function ({ html, UI, esc }) {
       ["/labs/chargeback-checklist", "Prevention checklist", "Beginner", "A one-page checklist of what prevents chargebacks at four stages, with a download.", "chargeback-journey", "chargeback-journey-and-costs"],
       ["/labs/iso20022", "ISO 20022", "Intermediate", "Explore a simplified credit transfer with real element names, map old fields and find faults.", "iso20022-basics", "iso-20022-for-beginners"],
       ["/labs/rails", "Payment rails atlas", "Beginner", "Compare eleven payment rails around the world and pick the right one for ten real cases.", "payment-rails", "payment-rails-compared"],
+      ["/labs/spec-starter", "Spec starter", "Beginner", "Turn a few choices into a requirements skeleton with Given/When/Then criteria, and save matching test scenarios.", "payment-requirements", "writing-payment-requirements"],
       ["/labs/casebook", "Troubleshooting casebook", "Intermediate", "Read invented traces, work out what went wrong, and download a troubleshooting flowchart.", "troubleshooting-casebook", "troubleshooting-a-payment-step-by-step"],
       ["/labs/tlv", "TLV decoder", "Beginner", "Decode tag-length-value data into a tree and practise reading tags and lengths.", "bits-bytes-and-tlv", "bits-bytes-and-hex-for-payments"],
       ["/labs/messages", "Messaging explorer", "Intermediate", "Build and read card messages field by field, compare with XML-style documents and find the fault in broken messages.", "messaging-formats", "reading-card-messages-bitmaps-and-fields"],
