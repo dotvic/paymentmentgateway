@@ -1110,7 +1110,7 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
       // academy
       const acct = (await raw("POST", "/v1/accounts")).body.api_key, A = (m, p, b) => raw(m, p, b, acct);
       assert.equal((await raw("GET", "/v1/academy/progress")).status, 401);
-      assert.equal((await raw("GET", "/v1/academy/courses")).body.courses.length, 39);
+      assert.equal((await raw("GET", "/v1/academy/courses")).body.courses.length, 40);
       const crs = (await raw("GET", "/v1/academy/courses/card-payments")).body; assert.ok(crs.quiz.every((q) => Object.keys(q).sort().join() === "options,question"), "answer key never sent");
       for (let i = 0; i < 4; i++) assert.equal((await A("POST", `/v1/academy/courses/card-payments/lessons/${i}/complete`)).status, 200);
       assert.equal((await A("POST", "/v1/academy/courses/card-payments/lessons/9/complete")).status, 404);
@@ -1593,11 +1593,11 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
         const c2 = await I("POST", "/v1/academy/courses/payment-rails/tasks/check"); assert.equal(c2.body.tasks_done, 2, JSON.stringify(c2.body));
       }
       { // Lesson diagrams
-        const slugs = Object.keys(require("./content/diagrams.js")); assert.equal(slugs.length, 14);
+        const slugs = Object.keys(require("./content/diagrams.js")); assert.equal(slugs.length, 20);
         for (const sl of slugs) { const r = await fetch(BASE + "/diagrams/" + sl + ".svg"); assert.equal(r.status, 200, sl); assert.ok((r.headers.get("content-type") || "").startsWith("image/svg+xml")); const x = await r.text(); assert.ok(x.includes("<title") && x.includes("<desc") && !x.includes("<script") && x.length < 40000, sl); }
         assert.notEqual((await fetch(BASE + "/diagrams/nope.svg")).status, 200); assert.notEqual((await fetch(BASE + "/diagrams/..%2fserver.svg")).status, 200);
         const lp = await (await fetch(BASE + "/academy/card-payment-deep-dive")).text();
-        const allp = lp + (await (await fetch(BASE + "/academy/bank-payments-deep-dive")).text()) + (await (await fetch(BASE + "/academy/acquiring-operations")).text());
+        const allp = lp + (await (await fetch(BASE + "/academy/bank-payments-deep-dive")).text()) + (await (await fetch(BASE + "/academy/acquiring-operations")).text()) + (await (await fetch(BASE + "/academy/disputes-fraud-risk")).text());
         for (const sl of slugs) assert.ok(allp.includes('src="/diagrams/' + sl + '.svg"'), sl);
         assert.ok(lp.includes("<figure") && lp.includes("<figcaption>"));
         const md = require("./md"); assert.ok(!md.render("![x](https://evil.example/a.svg)").html.includes("<img")); assert.ok(!md.render("![x](/diagrams/a.png)").html.includes("<img"));

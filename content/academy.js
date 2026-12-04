@@ -878,3 +878,4 @@ module.exports = [
 module.exports.push(...require("./academy-deep"));
 module.exports.push(...require("./academy-deep-rails"));
 module.exports.push(...require("./academy-deep-acq"));
+module.exports.push(...require("./academy-deep-risk"));

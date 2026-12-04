@@ -188,4 +188,66 @@ D["chargeback-workflow"] = (() => {
     text(360, 428, "Miss either deadline and the case is lost by default.", { size: 18, m: true }));
 })();
 
+D["loss-map"] = (() => {
+  const cols = [[20, "k", "Fraud", ["Someone else uses", "the card or account"], "Who usually pays", ["Issuer if authenticated,", "merchant if not"]], [255, "p", "Disputes", ["The cardholder", "challenges a payment"], "Who usually pays", ["The merchant, unless", "the evidence wins"]], [490, "s", "Merchant failure", ["The merchant cannot", "make good"], "Who usually pays", ["The acquirer"]]];
+  return wrap(720, 400, "Three kinds of loss and who pays", "Three columns. Fraud is when someone else uses the card or account, and the issuer usually pays if the shopper was authenticated, the merchant if not. Disputes are when the cardholder challenges a payment, and the merchant usually pays unless its evidence wins. Merchant failure is when the merchant cannot make good, and the acquirer usually pays. The rules that apply change the answer.",
+    cols.map((c) => `<rect x="${c[0]}" y="24" width="210" height="270" rx="16" class="${c[1]}"/>` + text(c[0] + 105, 64, c[2], { size: 22, bold: true }) + lines(c[0] + 105, 104, c[3], { size: 17, lh: 24 }) +
+      `<path d="M${c[0] + 25},150 L${c[0] + 185},150" class="ln"/>` + text(c[0] + 105, 184, c[4], { size: 15, m: true }) + lines(c[0] + 105, 214, c[5], { size: 18, lh: 26 })).join("") +
+    text(360, 334, "These are tendencies. Network rules, local law and the contract decide.", { size: 18, m: true }) +
+    text(360, 366, "The cost is more than the amount: add goods, fees and staff time.", { size: 18, m: true }));
+})();
+
+D["friendly-vs-true-fraud"] = (() => {
+  const col = (x, cls, head, rows) => `<rect x="${x}" y="24" width="320" height="320" rx="16" class="${cls}"/>` + text(x + 160, 62, head, { size: 22, bold: true }) +
+    rows.map((r, i) => text(x + 160, 108 + i * 78, r[0], { size: 15, m: true }) + lines(x + 160, 132 + i * 78, r[1], { size: 18, lh: 22 })).join("");
+  return wrap(720, 400, "True fraud and friendly fraud", "Two columns. In true fraud a criminal uses stolen data, the cardholder honestly did not make the payment, the evidence is a new device, a mismatched address or unusual behaviour, and the defence is authentication and signals. In friendly fraud the cardholder made or received the purchase but disputes it, the evidence is delivery proof and earlier genuine purchases, and the defence is a clear descriptor, receipts, delivery proof and easy refunds.",
+    col(30, "p", "True fraud", [["Who made the payment", ["A criminal, with", "stolen data"]], ["Typical evidence", ["New device, odd address,", "unusual behaviour"]], ["What helps", ["Authentication and", "fraud signals"]]]) +
+    col(370, "g", "Friendly fraud", [["Who made the payment", ["The cardholder or", "someone they know"]], ["Typical evidence", ["Delivery proof and", "earlier genuine orders"]], ["What helps", ["Clear descriptor, receipts,", "easy refunds"]]]) +
+    text(360, 376, "Different problem, different defence.", { size: 18, m: true }));
+})();
+
+D["score-to-decision"] = (() => {
+  const sx = (v) => 60 + (v + 20) * 600 / 120;
+  const mark = (v, n, up) => `<path d="M${sx(v)},${up ? 118 : 172} L${sx(v)},${up ? 134 : 156}" class="ln"/><circle cx="${sx(v)}" cy="${up ? 104 : 186}" r="15" class="badge"/>` + text(sx(v), (up ? 110 : 192), n, { size: 15, bold: true }).replace('class="t m"', 'class="t bt"').replace('class="t"', 'class="t bt"');
+  return wrap(720, 330, "From score to decision", "A score line from minus 20 to 100. Scores below 30 are approved, 30 to 59 go to manual review, and 60 and above are declined. Three example orders: A scores minus 5 and is approved, C scores 35 and goes to review, B scores 75 and is declined.",
+    `<rect x="${sx(-20)}" y="134" width="${sx(30) - sx(-20)}" height="22" class="g"/><rect x="${sx(30)}" y="134" width="${sx(60) - sx(30)}" height="22" class="s"/><rect x="${sx(60)}" y="134" width="${sx(100) - sx(60)}" height="22" class="p"/>` +
+    text((sx(-20) + sx(30)) / 2, 220, "Approve", { size: 21, bold: true }) + text((sx(30) + sx(60)) / 2, 220, "Review", { size: 21, bold: true }) + text((sx(60) + sx(100)) / 2, 220, "Decline", { size: 21, bold: true }) +
+    text((sx(-20) + sx(30)) / 2, 246, "below 30", { size: 17, m: true }) + text((sx(30) + sx(60)) / 2, 246, "30 to 59", { size: 17, m: true }) + text((sx(60) + sx(100)) / 2, 246, "60 and above", { size: 17, m: true }) +
+    `<path d="M${sx(-5)},134 L${sx(-5)},118" class="ln"/><circle cx="${sx(-5)}" cy="102" r="17" class="badge"/><text x="${sx(-5)}" y="108" class="t bt" font-size="17" font-weight="700" text-anchor="middle">A</text>` +
+    `<path d="M${sx(35)},134 L${sx(35)},118" class="ln"/><circle cx="${sx(35)}" cy="102" r="17" class="badge"/><text x="${sx(35)}" y="108" class="t bt" font-size="17" font-weight="700" text-anchor="middle">C</text>` +
+    `<path d="M${sx(75)},134 L${sx(75)},118" class="ln"/><circle cx="${sx(75)}" cy="102" r="17" class="badge"/><text x="${sx(75)}" y="108" class="t bt" font-size="17" font-weight="700" text-anchor="middle">B</text>` +
+    text(sx(-5), 76, "-5", { size: 17, bold: true }) + text(sx(35), 76, "35", { size: 17, bold: true }) + text(sx(75), 76, "75", { size: 17, bold: true }) +
+    text(360, 36, "Score (higher means riskier). Example orders A, C and B.", { size: 19, bold: true }) +
+    text(360, 296, "Moving a line trades fraud caught against genuine customers refused.", { size: 18, m: true }));
+})();
+
+D["fraud-funnel"] = (() => {
+  const rows = [["Attempts", 1000, "k", null], ["After rules", 970, "k", "30 blocked by rules"], ["After manual review", 960, "k", "10 rejected in review"], ["After authentication", 930, "k", "30 abandon at step-up"], ["Approved", 870, "g", "60 declined by issuers"]];
+  return wrap(720, 420, "The checkout funnel", "A funnel of 1,000 payment attempts. 30 are blocked by rules leaving 970. 10 are rejected after manual review leaving 960. 30 abandon at authentication leaving 930. 60 are declined by issuers, leaving 870 approved. The counts are invented.",
+    text(360, 34, "1,000 attempts, invented counts", { size: 19, bold: true }) +
+    rows.map((r, i) => { const w = 440 * r[1] / 1000, y = 56 + i * 64; return `<rect x="${30 + (440 - w) / 2}" y="${y}" width="${w}" height="46" rx="10" class="${r[2]}"/>` + text(30 + 220, y + 30, r[0] + ": " + r[1].toLocaleString("en-US"), { size: 18, bold: i === 4 }) + (r[3] ? `<path d="M${30 + 220 + w / 2 + 6},${y - 18} L${492},${y - 18}" class="ln dash"/>` + text(500, y - 12, r[3], { size: 16, anchor: "start" }) : ""); }).join("") +
+    text(360, 400, "Approval is 87%. Each exit has a different owner and a different fix.", { size: 18, m: true }));
+})();
+
+D["dispute-ladder"] = (() => {
+  const st = [["Enquiry", "Issuer asks for", "information"], ["Chargeback", "Issuer takes the", "money back"], ["Representment", "Merchant answers", "with evidence"], ["Pre-arbitration", "Issuer asks again", "with detail"], ["Arbitration", "Network decides,", "loser pays"]];
+  return wrap(720, 430, "The dispute ladder", "Five steps from enquiry to arbitration. Enquiry: the issuer asks for information. Chargeback: the issuer takes the money back. Representment: the merchant and acquirer answer with evidence. Pre-arbitration: the issuer asks again with more detail. Arbitration: the network decides and the loser pays. Cost and risk grow at each step, and most cases end at the first two.",
+    st.map((s, i) => { const x = 30 + i * 90, y = 296 - i * 62; return `<rect x="${x}" y="${y}" width="${i === 4 ? 270 : 250}" height="58" rx="12" class="${i === 4 ? "s" : i < 2 ? "g" : "k"}"/>` + badge(x + 6, y + 6, i + 1).replace('r="16"', 'r="15"') + text(x + 24, y + 26, s[0], { size: 18, bold: true, anchor: "start" }) + text(x + 24, y + 47, s[1] + " " + s[2], { size: 13, m: true, anchor: "start" }); }).join("") +
+    `<path d="M30,380 L690,380" class="ln"/>` + text(30, 404, "Few cases", { size: 16, m: true, anchor: "start" }).replace("Few cases", "Most cases end here") + text(690, 404, "Rare and costly", { size: 16, m: true, anchor: "end" }) +
+    text(360, 420, "", { size: 1 }));
+})();
+
+D["risk-dashboard"] = (() => {
+  const row = (y, name, val, pct, limitPct, cls, note) => text(30, y + 20, name, { size: 18, bold: true, anchor: "start" }) + text(30, y + 42, note, { size: 14, m: true, anchor: "start" }) +
+    `<rect x="250" y="${y}" width="430" height="34" rx="8" class="bg" stroke-dasharray="4 4"/><rect x="250" y="${y}" width="${Math.max(6, 430 * pct)}" height="34" rx="8" class="${cls}"/>` + text(250 + 430 * pct + 10 > 600 ? 250 + 430 * pct - 12 : 250 + 430 * pct + 10, y + 24, val, { size: 19, bold: true, anchor: 250 + 430 * pct + 10 > 600 ? "end" : "start" }) +
+    (limitPct ? `<path d="M${250 + 430 * limitPct},${y - 6} L${250 + 430 * limitPct},${y + 40}" class="ln" stroke-width="3"/>` : "");
+  return wrap(720, 400, "A monthly risk dashboard", "Four invented measures for one month. The combined fraud and dispute ratio is 1.00 percent against an example limit of 1.50 percent, which is two thirds of the way to the line. Fraud by value is 0.12 percent of sales. The approval rate is 87 percent. The win rate on contested disputes is 50 percent.",
+    text(360, 34, "One month, invented numbers", { size: 19, bold: true }) +
+    row(64, "Fraud and dispute ratio", "1.00%", 1.0 / 2.0, 0.75, "g", "scale 0 to 2%") +
+    row(142, "Fraud by value", "0.12%", 0.12 / 0.5, 0, "g", "scale 0 to 0.5% of sales") +
+    row(220, "Approval rate", "87%", 0.87, 0, "k", "scale 0 to 100%") +
+    row(298, "Win rate, contested", "50%", 0.5, 0, "s", "scale 0 to 100%") +
+    text(360, 376, "The vertical line is an example limit of 1.50%. Set your own, well below.", { size: 17, m: true }));
+})();
+
 module.exports = D;
