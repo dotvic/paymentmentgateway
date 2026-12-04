@@ -875,3 +875,4 @@ module.exports = [
       T("saved", "Save a matching test scenario.", "Use Save matching test scenarios on the purchase or refund template.", (a) => !!(a.spec && a.spec.did && a.spec.did.saved)),
     ] },
 ];
+module.exports.push(...require("./academy-deep"));
