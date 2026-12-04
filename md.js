@@ -1,5 +1,5 @@
 "use strict";
-// A small, safe Markdown renderer (headings, paragraphs, lists, code, tables, quotes, links, bold, italics).
+// A small, safe Markdown renderer (headings, paragraphs, lists, code, tables, quotes, links, bold, italics, and our own diagrams).
 // Everything is escaped first; only https/http/relative links are kept; no raw HTML ever passes through.
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const slugify = (s) => String(s).toLowerCase().replace(/`/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "section";
@@ -21,7 +21,8 @@ function render(md, opts = {}) {
     const l = lines[i];
     if (/^```/.test(l)) { const buf = []; i++; while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]); i++; out.push(`<pre><code>${esc(buf.join("\n"))}</code></pre>`); continue; }
     let m;
-    if ((m = /^(#{1,4})\s+(.*)$/.exec(l))) { const lv = Math.min(4, m[1].length + (opts.shift || 0)), id = slugify(m[2]); if (lv <= 3 && m[1].length >= 2) toc.push({ id, text: m[2].replace(/`/g, ""), level: lv }); out.push(`<h${lv} id="${id}">${inline(m[2])}</h${lv}>`); i++; continue; }
+    if ((m = /^(#{1,4})\s+(.*)$/.exec(l))) { const lv = Math.min(4, m[1].length + (opts.shift || 0)), id = slugify(m[2]); if (lv <= 3 && m[1].length>= 2) toc.push({ id, text: m[2].replace(/`/g, ""), level: lv }); out.push(`<h${lv} id="${id}">${inline(m[2])}</h${lv}>`); i++; continue; }
+    if ((m = /^!\[([^\]]+)\]\((\/diagrams\/[a-z0-9-]+\.svg)(?:\s+"([^"]+)")?\)\s*$/.exec(l))) { out.push(`<figure class="fig"><img src="${esc(m[2])}" alt="${esc(m[3] || m[1])}"><figcaption>${esc(m[1])}</figcaption></figure>`); i++; continue; }
     if (/^\s*$/.test(l)) { i++; continue; }
     if (/^\|.*\|\s*$/.test(l) && i + 1 < lines.length && /^\|?\s*:?-{2,}/.test(lines[i + 1])) {
       const cells = (r) => r.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|")), head = cells(l); i += 2; const rows = [];
