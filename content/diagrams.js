@@ -250,4 +250,169 @@ D["risk-dashboard"] = (() => {
     text(360, 376, "The vertical line is an example limit of 1.50%. Set your own, well below.", { size: 17, m: true }));
 })();
 
+D["recurring-chain"] = wrap(720, 350, "A first payment starts a chain of later payments", "A first payment, started by the customer, stores the card with consent. The scheme returns a network transaction ID, which the merchant stores with the agreement. Each later charge is started by the merchant, with the customer not present, and quotes that ID so the issuer knows it belongs to an agreement the customer approved.",
+  text(20, 34, "Day 0: the customer starts it (CIT)", { size: 19, bold: true, anchor: "start" }) +
+  box(20, 50, 190, 92, "k", ["First payment", "customer present,", "consents to store card"], { size: 16, lh: 23 }) + box(265, 50, 190, 92, "s", ["Scheme returns", "the network", "transaction ID"], { size: 16, lh: 23 }) + box(510, 50, 190, 92, "g", ["Merchant stores", "the ID with the", "agreement"], { size: 16, lh: 23 }) +
+  line("M210,96 L265,96") + line("M455,96 L510,96") +
+  text(20, 186, "Later: the merchant starts it (MIT), customer not present", { size: 19, bold: true, anchor: "start" }) +
+  ["Month 1", "Month 2", "Month 3"].map((m, i) => box(20 + i * 245, 202, 190, 84, "p", [m, "charge quotes the ID"], { size: 17, lh: 24 })).join("") +
+  line("M210,244 L265,244") + line("M455,244 L510,244") +
+  text(360, 326, "Without the ID, issuers decline more and customers dispute more.", { size: 17, m: true }));
+
+D["chip-cryptogram"] = (() => {
+  const chips = [["Amount"], ["Currency"], ["Date"], ["Terminal", "random number"], ["Card's own", "counter"]];
+  return wrap(720, 420, "How the chip's cryptogram works", "Five inputs, the amount, currency, date, a random number from the terminal and the card's own transaction counter, are combined by the chip using a key unique to the card to compute a cryptogram called the ARQC. The issuer recomputes it. If it matches, the transaction can continue. If anything differs, it is declined. A copied card number is no use without the chip.",
+    chips.map((c, i) => `<rect x="${20 + i * 140}" y="24" width="130" height="58" rx="12" class="k"/>` + lines(20 + i * 140 + 65, c.length === 1 ? 59 : 48, c, { size: 16, lh: 21 }) + `<path d="M${85 + i * 140},82 L${85 + i * 140},118 L360,118" class="ln" fill="none"/>`).join("") +
+    line("M360,118 L360,140") +
+    box(110, 140, 500, 82, "p", ["The chip computes the cryptogram (ARQC)", "with a key unique to this card"], { size: 19, lh: 26 }) +
+    line("M360,222 L360,254") + box(210, 254, 300, 52, "s", ["The issuer recomputes it"], { size: 19 }) +
+    line("M290,306 L190,334") + line("M430,306 L530,334") +
+    box(40, 334, 300, 52, "g", ["Match: transaction continues"], { size: 18, boldFirst: false }) + box(380, 334, 300, 52, "p", ["Any difference: declined"], { size: 18, boldFirst: false }));
+})();
+
+D["idempotency-retry"] = (() => {
+  const L = 120, R = 600, msg = (y, dir, label, o = {}) => (dir === "r" ? line(`M${L + 10},${y} L${R - 10},${y}`, { dash: o.dash }) : line(`M${R - 10},${y} L${L + 10},${y}`, { dash: o.dash })) + text(360, y - 10, label, { size: 17, bold: !!o.bold });
+  return wrap(720, 420, "Why idempotency keys make retries safe", "A timeline between your server and the payment API. Your server sends a charge of 50.00 with key K1. The API acts but the answer is lost, so a timeout means unknown. Your server retries with the same request and key K1, and the API returns the first result without doing anything twice. A request with key K1 but a different amount is refused.",
+    box(30, 14, 180, 42, "p", ["Your server"], { size: 18 }) + box(510, 14, 180, 42, "g", ["Payment API"], { size: 18 }) +
+    `<path d="M${L},56 L${L},400" class="ln dash"/><path d="M${R},56 L${R},400" class="ln dash"/>` +
+    msg(100, "r", "Charge 50.00, key K1") + msg(150, "l", "Answer lost: a timeout means unknown", { dash: true }) +
+    msg(214, "r", "Retry: same request, same key K1") + msg(264, "l", "Returns the first result. Nothing done twice.", { bold: true }) +
+    msg(328, "r", "Same key K1, different amount 70.00") + msg(378, "l", "Refused: the key belongs to another request"));
+})();
+
+D["token-types"] = (() => {
+  const col = (x, cls, head, rows) => `<rect x="${x}" y="24" width="320" height="330" rx="16" class="${cls}"/>` + text(x + 160, 62, head, { size: 22, bold: true }) +
+    rows.map((r, i) => text(x + 160, 106 + i * 84, r[0], { size: 15, m: true }) + lines(x + 160, 130 + i * 84, r[1], { size: 18, lh: 22 })).join("");
+  return wrap(720, 400, "Gateway tokens and network tokens", "Two columns. A gateway token is issued by your payment provider for a card it vaults, and is only useful with that provider. A network token is issued through the card network and the issuer, is tied to a requestor such as a wallet or merchant, and works across the network within its domain. Wallets use network tokens so the real card number never reaches the merchant.",
+    col(30, "k", "Gateway token", [["Issued by", ["Your payment provider"]], ["Works", ["Only with that provider"]], ["The real card number", ["Held in the provider's vault"]]]) +
+    col(370, "g", "Network token", [["Issued by", ["The card network", "and the issuer"]], ["Works", ["Across the network,", "within its domain"]], ["Tied to", ["A requestor, such as", "a wallet or merchant"]]]) +
+    text(360, 382, "Wallets use network tokens, so the real card number never reaches the merchant.", { size: 16, m: true }));
+})();
+
+D["qr-presented"] = wrap(720, 410, "Who shows the code", "Two flows. Merchant presented: the merchant shows a code and the customer's app scans it. Consumer presented: the customer's app shows a code holding a short-lived token, never a card number, and the terminal scans it. Behind the code the money may move as a card payment with dispute rights, an instant bank transfer that is usually final, or a wallet balance. The rights depend on which one is behind the code.",
+  text(187, 36, "Merchant-presented", { size: 21, bold: true }) + text(543, 36, "Consumer-presented", { size: 21, bold: true }) +
+  box(20, 56, 150, 84, "k", ["Merchant", "shows the code"], { size: 17, lh: 24 }) + box(210, 56, 150, 84, "p", ["Customer's app", "scans it"], { size: 17, lh: 24 }) + line("M170,98 L210,98") +
+  box(386, 56, 150, 84, "p", ["Customer's app", "shows a code"], { size: 17, lh: 24 }) + box(566, 56, 134, 84, "k", ["Terminal", "scans it"], { size: 17, lh: 24 }) + line("M536,98 L566,98") +
+  text(187, 170, "The code identifies the merchant", { size: 16, m: true }) + text(543, 170, "It holds a short-lived token,", { size: 16, m: true }) + text(543, 192, "never a card number", { size: 16, m: true }) +
+  text(360, 238, "Behind the code, the money may move as:", { size: 19, bold: true }) +
+  box(20, 254, 210, 70, "g", ["Card payment", "dispute rights"], { size: 17, lh: 24 }) + box(255, 254, 210, 70, "s", ["Instant bank transfer", "usually final"], { size: 17, lh: 24 }) + box(490, 254, 210, 70, "k", ["Wallet balance", "the wallet's rules"], { size: 17, lh: 24 }) +
+  text(360, 372, "Your rights depend on which one is behind the code.", { size: 18, m: true }));
+
+D["ussd-send-flow"] = wrap(720, 345, "Sending money by USSD", "Five steps: enter the number, enter the amount, confirm on a screen that shows the fee, enter the PIN, and the money moves. Nothing moves until the PIN is accepted. After three wrong PINs the wallet locks, and an agent who checks your ID unlocks it.",
+  [["Enter the", "number"], ["Enter the", "amount"], ["Confirm:", "screen shows", "the fee"], ["Enter", "your PIN"], ["Money", "moves"]].map((s, i) => box(20 + i * 139, 30, 118, 92, i === 4 ? "g" : "k", s, { size: 16, lh: 23, boldFirst: false }) + badge(26 + i * 139, 30, i + 1)).join("") +
+  [0, 1, 2, 3].map((i) => line(`M${138 + i * 139},76 L${159 + i * 139},76`)).join("") +
+  line("M506,122 L506,190", { dash: true }) + text(520, 162, "3 wrong tries", { size: 15, m: true, anchor: "start" }) +
+  box(396, 190, 220, 64, "s", ["Wallet locks"], { size: 19 }) + box(110, 190, 240, 64, "g", ["An agent checks your ID", "and unlocks it"], { size: 17, lh: 24, boldFirst: false }) + line("M396,222 L350,222") +
+  text(360, 292, "Nothing moves until the PIN is accepted.", { size: 19, bold: true }) + text(360, 320, "The confirmation screen shows the fee before you commit.", { size: 17, m: true }));
+
+D["void-or-refund"] = wrap(720, 380, "Void or refund: the settlement line", "A timeline with a settlement line in the middle. Before settlement the payment is only a hold or an open sale: a void costs nothing, the buyer sees the hold drop, and a tip can still be added. After settlement money has moved: the only way back is a refund, which costs effort and often the original fee, and chargebacks only exist at this stage.",
+  `<rect x="20" y="52" width="330" height="240" rx="16" class="g"/><rect x="370" y="52" width="330" height="240" rx="16" class="s"/>` +
+  text(185, 90, "Before settlement", { size: 22, bold: true }) + lines(185, 130, ["Only a hold or an open sale", "", "Void it: costs nothing", "The buyer sees the hold drop", "A tip can still be added"], { size: 18, lh: 28 }) +
+  text(535, 90, "After settlement", { size: 22, bold: true }) + lines(535, 130, ["Money has moved", "", "Only route back: a refund", "Costs effort, often the fee", "Chargebacks exist only here"], { size: 18, lh: 28 }) +
+  `<path d="M360,42 L360,306" class="ln" stroke-width="4"/>` + text(360, 34, "Settlement", { size: 17, bold: true }) +
+  line("M30,326 L690,326") + text(360, 360, "Time", { size: 17, m: true }));
+
+D["payout-balance"] = wrap(720, 370, "Where a seller's money waits", "A marketplace takes the buyer's money, which shows as pending for the seller. After a settlement delay of a few days it becomes available, and a payout moves available money to the seller's bank account on a schedule. Some funds are reserved, held back as protection. A shorter delay is better for the seller, a longer one safer for the platform.",
+  box(30, 30, 140, 84, "k", ["Buyer pays", "the platform"], { size: 17, lh: 24 }) + box(200, 30, 140, 84, "s", ["Pending", "not yet cleared"], { size: 17, lh: 24 }) + box(370, 30, 140, 84, "g", ["Available", "can be paid out"], { size: 17, lh: 24 }) + box(540, 30, 140, 84, "p", ["Seller's bank", "receives payout"], { size: 17, lh: 24 }) +
+  [0, 1, 2].map((i) => line(`M${170 + i * 170},72 L${200 + i * 170},72`)).join("") +
+  text(355, 138, "after a settlement delay", { size: 15, m: true }) + text(548, 138, "paid out on a schedule", { size: 15, m: true }) +
+  line("M440,150 L440,206", { dash: true }) + text(452, 182, "some funds held back", { size: 15, m: true, anchor: "start" }) + box(350, 206, 180, 64, "p", ["Reserved", "held back as protection"], { size: 16, lh: 22 }) +
+  text(360, 326, "Short delay: better for the seller. Long delay: safer for the platform.", { size: 18, m: true }));
+
+D["bnpl-flow"] = wrap(720, 400, "Who pays whom in pay in four", "A shopper buys from a merchant. The provider pays the merchant the order value less a fee immediately, and the shopper pays the provider in four instalments with no interest. With invented numbers, on a 100.00 order with a 5.00 fee the merchant receives 95.00 at once, and the shopper pays 25.00 four times. The fee is the provider's income.",
+  box(250, 24, 220, 76, "s", ["BNPL provider", "earns the fee"], { size: 19, lh: 26 }) + box(20, 260, 200, 76, "k", ["Shopper", "wants it now"], { size: 19, lh: 26 }) + box(500, 260, 200, 76, "g", ["Merchant", "sells the goods"], { size: 19, lh: 26 }) +
+  line("M150,260 L280,100") + line("M440,100 L570,260") + line("M220,298 L500,298", { dash: true }) +
+  lines(190, 168, ["pays 25.00 four times,", "no interest"], { size: 16, lh: 22, anchor: "end" }).replace(/text-anchor="middle"/g, 'text-anchor="end"') +
+  lines(530, 168, ["pays 95.00 at once:", "order less a 5.00 fee"], { size: 16, lh: 22 }).replace(/text-anchor="middle"/g, 'text-anchor="start"') +
+  text(360, 288, "order and goods", { size: 16, m: true }) +
+  text(360, 376, "Invented numbers: a 100.00 order and a 5.00 fee. Monthly plans add interest.", { size: 17, m: true }));
+
+D["3ds-roles"] = (() => {
+  const lane = [90, 265, 440, 615], hd = [["3DS Requestor", "site or app"], ["3DS Server", "talks the protocol"], ["Directory Server", "finds the bank"], ["ACS", "the issuer decides"]];
+  const m = (y, a, b, label, o = {}) => line(`M${lane[a] + (a < b ? 8 : -8)},${y} L${lane[b] + (a < b ? -8 : 8)},${y}`, { dash: o.dash }) + text((lane[a] + lane[b]) / 2, y - 9, label, { size: 16, bold: !!o.bold });
+  return wrap(720, 400, "The cast and the messages in 3-D Secure", "Four roles from left to right: the 3DS Requestor, which is the merchant's site or app, the 3DS Server, the Directory Server and the ACS, which is the issuer's decision maker. AReq asks whether the payment can go ahead and ARes answers. If a challenge is needed, CReq and CRes carry it between the buyer's screen and the ACS. RReq and RRes deliver the final result from the ACS to the merchant side.",
+    hd.map((h, i) => box(lane[i] - 75, 12, 150, 58, i === 3 ? "p" : i === 0 ? "k" : "s", h, { size: 15, lh: 21 }) + `<path d="M${lane[i]},70 L${lane[i]},384" class="ln dash" stroke-width="1.2" opacity=".4"/>`).join("") +
+    m(112, 1, 3, "AReq: can this go ahead?") + m(152, 3, 1, "ARes: yes, or a challenge is needed", { dash: true }) +
+    m(214, 0, 3, "CReq: the challenge, via the buyer's screen") + m(254, 3, 0, "CRes: the buyer's answer", { dash: true }) +
+    m(316, 3, 1, "RReq: the final result") + m(356, 1, 3, "RRes: received", { dash: true }));
+})();
+
+D["open-to-buy"] = (() => {
+  const W = 660, X0 = 30, s = (v) => W * v / 1000;
+  return wrap(720, 360, "Open-to-buy", "A credit limit of 1,000.00 split into three parts: a posted balance of 600.00, authorisation holds of 250.00 and open-to-buy of 150.00. Open-to-buy is the limit minus the posted balance minus the holds. A purchase of 200.00 is declined even though the posted balance alone would leave 400.00, because holds have used part of the limit. The numbers are invented.",
+    text(360, 36, "Credit limit 1,000.00 (invented numbers)", { size: 20, bold: true }) +
+    `<rect x="${X0}" y="60" width="${s(600)}" height="64" class="p"/><rect x="${X0 + s(600)}" y="60" width="${s(250)}" height="64" class="s"/><rect x="${X0 + s(850)}" y="60" width="${s(150)}" height="64" class="g"/>` +
+    text(X0 + s(300), 100, "Posted balance 600.00", { size: 19 }) + text(X0 + s(725), 100, "Holds 250.00", { size: 19 }) + text(X0 + s(925), 100, "150.00", { size: 18, bold: true }) + text(690, 146, "open-to-buy", { size: 15, m: true, anchor: "end" }) +
+    text(360, 170, "Open-to-buy = limit - posted balance - holds", { size: 21, bold: true }) +
+    text(360, 200, "1,000.00 - 600.00 - 250.00 = 150.00", { size: 19 }) +
+    box(130, 232, 460, 66, "s", ["A 200.00 purchase is declined", "Holds, not purchases, used up the limit"], { size: 18, lh: 25 }) +
+    text(360, 336, "A hold stays until the sale posts or it expires.", { size: 17, m: true }));
+})();
+
+D["capstone-purchase"] = (() => {
+  const xs = [20, 160, 300, 440, 580], w = 118, st = [["Checkout", "120.00"], ["3-D Secure", "who pays?"], ["Issuer", "card account"], ["Acquirer", "pays merchant"], ["Platform", "pays out later"]];
+  return wrap(720, 380, "One purchase, end to end", "A buyer spends 120.00 online. Within minutes five systems act: the merchant's checkout, the 3-D Secure step that proves who is paying, the issuer that holds the card account, the acquirer that serves the merchant, and the platform that pays the merchant out later. Weeks later the same purchase may appear on a statement with interest, be refunded, or be disputed.",
+    text(20, 30, "Within minutes", { size: 19, bold: true, anchor: "start" }) +
+    st.map((s, i) => box(xs[i], 60, w, 84, ["k", "p", "p", "g", "g"][i], s, { size: 15, lh: 22 }) + badge(xs[i] + 6, 60, i + 1)).join("") +
+    [0, 1, 2, 3].map((i) => line(`M${xs[i] + w},102 L${xs[i + 1]},102`)).join("") +
+    text(20, 190, "Weeks later, the same 120.00 may become", { size: 19, bold: true, anchor: "start" }) +
+    box(20, 206, 200, 76, "k", ["A statement line", "with interest"], { size: 17, lh: 24 }) + box(260, 206, 200, 76, "s", ["A refund", "money goes back"], { size: 17, lh: 24 }) + box(500, 206, 200, 76, "p", ["A dispute", "the bank asks"], { size: 17, lh: 24 }) +
+    text(360, 330, "Each step has its own lab in the capstone.", { size: 18, m: true }));
+})();
+
+D["key-hierarchy"] = wrap(720, 420, "From master key to cryptogram", "On the left, the issuer's master key is combined with the card number and card sequence number to give a unique card key. The card key and the transaction counter give a session key for one transaction. The chip uses the session key to compute the ARQC over the transaction data. On the right, the issuer rebuilds the same key, recomputes the code and compares it. If it approves, it returns an ARPC made from the ARQC and a response code, so the card can check the answer. Together this is online mutual authentication.",
+  box(30, 20, 310, 64, "s", ["Issuer master key"], { size: 19 }) + box(30, 112, 310, 64, "p", ["Card key", "from master key and card data"], { size: 16, lh: 22 }) + box(30, 204, 310, 64, "p", ["Session key", "from card key and transaction counter"], { size: 16, lh: 22 }) + box(30, 296, 310, 64, "k", ["ARQC", "code over the transaction data"], { size: 16, lh: 22 }) +
+  line("M185,84 L185,112") + line("M185,176 L185,204") + line("M185,268 L185,296") +
+  text(185, 392, "On the chip", { size: 17, m: true }) +
+  box(380, 296, 310, 64, "g", ["Issuer rebuilds the same key,", "recomputes and compares"], { size: 17, lh: 24, boldFirst: false }) + line("M340,328 L380,328") +
+  box(380, 204, 310, 64, "g", ["Approved: ARPC returned", "made from the ARQC and the response"], { size: 16, lh: 22 }) + line("M535,296 L535,268") +
+  box(380, 112, 310, 64, "k", ["The card checks the ARPC", "online mutual authentication"], { size: 16, lh: 22 }) + line("M535,204 L535,176") +
+  text(535, 392, "At the issuer", { size: 17, m: true }));
+
+D["risk-thresholds"] = wrap(720, 400, "Every threshold trades two errors", "A score bar split into three zones: approve, analyst review and reject. If you reject too little, bad merchants slip through. The analyst review band in the middle spends analyst time instead of losing customers. If you reject too much, good merchants are turned away. Moving the reject line trades recall against false positives.",
+  text(360, 32, "Merchant risk score: low to high", { size: 19, bold: true }) +
+  `<rect x="30" y="52" width="230" height="56" class="g"/><rect x="260" y="52" width="200" height="56" class="s"/><rect x="460" y="52" width="230" height="56" class="p"/>` +
+  text(145, 88, "Approve", { size: 21, bold: true }) + text(360, 88, "Analyst review", { size: 21, bold: true }) + text(575, 88, "Reject", { size: 21, bold: true }) +
+  `<path d="M260,40 L260,120 M460,40 L460,120" class="ln" stroke-width="3"/>` +
+  lines(145, 160, ["Too lenient:", "bad merchants", "slip through"], { size: 17, lh: 24 }) + lines(360, 160, ["Costs analyst time,", "not customers"], { size: 17, lh: 24 }) + lines(575, 160, ["Too strict: good", "merchants are", "turned away"], { size: 17, lh: 24 }) +
+  box(30, 258, 660, 96, "k", ["Move the reject line left: recall rises (more bad merchants caught)", "and false positives rise (more good ones refused)", "Move it right and the reverse happens"], { size: 17, lh: 28 }) +
+  text(360, 382, "Test both errors on a sample before changing a line.", { size: 17, m: true }));
+
+D["wallet-digitisation"] = wrap(720, 360, "Digitisation: a card becomes a token on a phone", "The issuer keeps the real card number, the funding account number. Digitisation gives the phone a token, a stand-in number that works only for that device and for wallet payments, together with the keys it needs to make payment codes. Two different things are called tokens: a payment token replaces the card number inside a payment, and an authentication token is a short-lived value that proves a session or a device to a server. A wallet uses both.",
+  box(30, 30, 240, 92, "p", ["Issuer", "keeps the real card number", "(funding account number)"], { size: 16, lh: 23 }) + box(450, 30, 240, 92, "g", ["The phone gets", "a token and keys", "for payment codes"], { size: 16, lh: 23 }) +
+  line("M270,76 L450,76") + text(360, 64, "digitisation", { size: 17, bold: true }) +
+  text(360, 168, "Two different things are called tokens", { size: 19, bold: true }) +
+  box(30, 188, 320, 90, "k", ["Payment token", "replaces the card number", "inside a payment"], { size: 17, lh: 24 }) + box(370, 188, 320, 90, "s", ["Authentication token", "short-lived, proves a session", "or a device to a server"], { size: 17, lh: 24 }) +
+  text(360, 322, "A wallet uses both. Do not mix them up.", { size: 18, m: true }));
+
+D["bitmap-reading"] = (() => {
+  const bits = [1, 1, 0, 0, 0, 0, 0, 0];
+  return wrap(720, 400, "Reading a message: type, bitmap, fields", "A message has a four digit type, a bitmap of 64 bits written as 16 hexadecimal characters, then the fields. In the example type 0100 asks an issuer for approval. The bitmap C000000000000000 begins with hex C, which is binary 1100, then 0, which is 0000. Bit 1 is the leftmost. Bits 1 and 2 are set, so two fields follow, in bit order.",
+    box(20, 24, 120, 76, "k", ["0100", "type"], { size: 19, lh: 26 }) + box(160, 24, 330, 76, "s", ["C000000000000000", "bitmap: 16 hex = 64 bits"], { size: 19, lh: 26 }) + box(510, 24, 190, 76, "g", ["Fields", "in bit order"], { size: 19, lh: 26 }) +
+    text(360, 142, "Open the first two hex characters: C0", { size: 19, bold: true }) +
+    bits.map((b, i) => `<rect x="${95 + i * 66}" y="170" width="58" height="58" rx="10" class="${b ? "g" : "k"}"/>` + text(95 + i * 66 + 29, 208, String(b), { size: 24, bold: !!b }) + text(95 + i * 66 + 29, 250, "bit " + (i + 1), { size: 15, m: true })).join("") +
+    text(215, 280, "C = 1100", { size: 18, bold: true }) + text(500, 280, "0 = 0000", { size: 18, bold: true }) +
+    box(130, 302, 460, 56, "g", ["Two set bits (1 and 2), so two fields follow"], { size: 19, boldFirst: false }) +
+    text(360, 386, "A set bit means the matching field follows. Bit 1 is the leftmost.", { size: 17, m: true }));
+})();
+
+D["tlv-tree"] = (() => {
+  const bytes = [["70", "t"], ["0B", "l"], ["9F", "t"], ["02", "t"], ["03", "l"], ["00", "v"], ["01", "v"], ["20", "v"], ["5F", "t"], ["2A", "t"], ["02", "l"], ["09", "v"], ["78", "v"]];
+  const cls = { t: "p", l: "s", v: "g" }, x0 = 31, cw = 48, gap = 4;
+  return wrap(720, 400, "Tag, length, value as a tree", "An invented example of 13 bytes in hexadecimal: 70 0B 9F 02 03 00 01 20 5F 2A 02 09 78. Tag 70 is a template and its length 0B means 11 bytes follow, which contain two more elements. Tag 9F02 has length 03 and value 000120. Tag 5F2A has length 02 and value 0978. Tags are purple, lengths yellow and values green. A decoder works through the bytes as a tree.",
+    text(360, 34, "Invented example, 13 bytes in hex", { size: 19, bold: true }) +
+    bytes.map((b, i) => `<rect x="${x0 + i * (cw + gap)}" y="60" width="${cw}" height="56" rx="8" class="${cls[b[1]]}"/>` + text(x0 + i * (cw + gap) + cw / 2, 96, b[0], { size: 21, bold: true })).join("") +
+    `<path d="M${x0 + 2 * (cw + gap)},132 L${x0 + 2 * (cw + gap)},144 L${x0 + 12 * (cw + gap) + cw},144 L${x0 + 12 * (cw + gap) + cw},132" class="ln" fill="none"/>` +
+    text(360, 170, "70 is a template: length 0B means the next 11 bytes belong inside it", { size: 17 }) +
+    box(30, 196, 310, 78, "k", ["9F 02 | 03 | 00 01 20", "tag 9F02, 3 bytes, value 000120"], { size: 16, lh: 24, boldFirst: true }) + box(380, 196, 310, 78, "k", ["5F 2A | 02 | 09 78", "tag 5F2A, 2 bytes, value 0978"], { size: 16, lh: 24, boldFirst: true }) +
+    `<rect x="190" y="304" width="22" height="22" rx="5" class="p"/>` + text(222, 321, "tag", { size: 16, anchor: "start" }) + `<rect x="300" y="304" width="22" height="22" rx="5" class="s"/>` + text(332, 321, "length", { size: 16, anchor: "start" }) + `<rect x="430" y="304" width="22" height="22" rx="5" class="g"/>` + text(462, 321, "value", { size: 16, anchor: "start" }) +
+    text(360, 372, "Lengths over 127 use extra bytes: 81, then the length.", { size: 17, m: true }));
+})();
+
+D["test-scenario"] = wrap(720, 380, "A small test scenario", "A scenario is a short list of calls, each with what you expect. Step 1 creates a purchase of 50.00 and expects it approved, and keeps the transaction id. Step 2 makes a partial refund of 20.00 using that id and expects success. Step 3 tries to refund 40.00, more than the 30.00 left, and expects it to be rejected. Each scenario should test one behaviour.",
+  [["1 Purchase", "Call: buy for 50.00", "Expect: approved", "Keep: the transaction id", "k"], ["2 Partial refund", "Call: refund 20.00", "using the kept id", "Expect: success, 30.00 left", "g"], ["3 Over-refund", "Call: refund 40.00", "Expect: rejected,", "only 30.00 is left", "s"]].map((st, i) => `<rect x="${20 + i * 230}" y="40" width="210" height="170" rx="16" class="${st[4]}"/>` + text(125 + i * 230, 76, st[0], { size: 20, bold: true }) + lines(125 + i * 230, 114, st.slice(1, 4), { size: 16, lh: 28 })).join("") +
+  line("M230,125 L250,125") + line("M460,125 L480,125") +
+  `<path d="M125,210 L125,244 L355,244 L355,210" class="ln dash" fill="none"/>` + text(240, 270, "the kept id flows to the next step", { size: 16, m: true }) +
+  text(360, 330, "One behaviour per scenario: a failure is then easy to read.", { size: 18, m: true }));
+
 module.exports = D;
