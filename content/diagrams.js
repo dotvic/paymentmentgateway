@@ -415,4 +415,82 @@ D["test-scenario"] = wrap(720, 380, "A small test scenario", "A scenario is a sh
   `<path d="M125,210 L125,244 L355,244 L355,210" class="ln dash" fill="none"/>` + text(240, 270, "the kept id flows to the next step", { size: 16, m: true }) +
   text(360, 330, "One behaviour per scenario: a failure is then easy to read.", { size: 18, m: true }));
 
+D["agent-mandate"] = wrap(720, 400, "Letting an AI agent pay safely", "The customer gives a mandate that records which agent may act, what it may buy, how much, for how long and that a person agreed. The agent gets its own key. The payment system enforces the mandate on every request and every decision goes to an audit log.",
+  box(20, 40, 170, 100, "k", ["Customer", "agrees to limits"], { size: 18, lh: 25 }) + box(235, 30, 250, 120, "s", ["Mandate", "which agent, what it may buy,", "how much, for how long,", "and that a person agreed"], { size: 16, lh: 24 }) + box(530, 40, 170, 100, "p", ["Agent", "has its own key"], { size: 18, lh: 25 }) +
+  line("M190,90 L235,90") + line("M485,90 L530,90") +
+  line("M615,140 L615,220") + text(627, 186, "request", { size: 16, m: true, anchor: "start" }) +
+  box(500, 220, 200, 84, "g", ["Payment system", "checks every request", "against the mandate"], { size: 16, lh: 23 }) +
+  line("M500,262 L440,262") + box(240, 220, 200, 84, "k", ["Audit log", "records every", "decision"], { size: 16, lh: 23 }) +
+  text(360, 350, "A request outside the limits is refused, whatever the agent says.", { size: 18, m: true }));
+
+D["pos-certification"] = wrap(720, 380, "Who certifies what in POS acquiring", "Three approvals. Level 1 and 2 approve the terminal's hardware and payment kernel, once, by an accredited lab. Level 3 checks one deployment: this terminal, configured this way, with this acquirer, for each scheme, and can only be requested once Level 1 and 2 are in place. Acquirer host certification checks the interface between the acquirer and a card scheme.",
+  box(20, 30, 200, 190, "p", ["Level 1 and 2", "The terminal's hardware", "and payment kernel", "Once, by an", "accredited lab"], { size: 16, lh: 26 }) +
+  box(260, 30, 200, 190, "k", ["Level 3", "One deployment:", "this terminal, this", "configuration, this", "acquirer, each scheme"], { size: 16, lh: 26 }) +
+  box(500, 30, 200, 190, "g", ["Host certification", "The interface between", "the acquirer and", "a card scheme", "(a separate track)"], { size: 16, lh: 26 }) +
+  line("M220,125 L260,125") + text(240, 112, "first", { size: 15, m: true }) +
+  text(360, 268, "Level 3 can only be requested once Level 1 and 2 are in place.", { size: 18, bold: true }) +
+  text(360, 304, "Level 3 is checked for each scheme the terminal will accept.", { size: 17, m: true }) +
+  text(360, 350, "Ask the acquirer which approvals your case needs.", { size: 17, m: true }));
+
+D["close-the-day"] = wrap(720, 430, "Closing the day on a terminal", "The day's sales and refunds are totalled. At close the terminal sends totals, the count and amount of sales and refunds, to the host. If they agree the batch closes and the money can settle. If the host disagrees it answers with a mismatch, the terminal uploads its transactions and closes again with a later-attempt code. Leaving a batch open for days leaves money unsettled.",
+  box(20, 36, 190, 80, "k", ["The day's sales", "and refunds"], { size: 18, lh: 25 }) + box(265, 36, 190, 80, "p", ["Terminal sends", "totals at close"], { size: 18, lh: 25 }) + box(510, 36, 190, 80, "s", ["Host compares", "with its own"], { size: 18, lh: 25 }) +
+  line("M210,76 L265,76") + line("M455,76 L510,76") +
+  line("M560,116 L400,196") + text(470, 150, "agree", { size: 16, m: true, anchor: "end" }) + box(265, 196, 190, 84, "g", ["Batch closes,", "money can settle"], { size: 17, lh: 24 }) +
+  line("M640,116 L640,196") + text(652, 160, "disagree", { size: 16, m: true, anchor: "start" }) + box(510, 196, 190, 84, "s", ["Mismatch", "answer from host"], { size: 17, lh: 24 }) +
+  line("M605,280 L605,320") + box(510, 320, 190, 70, "p", ["Terminal uploads", "its transactions"], { size: 17, lh: 24 }) +
+  line("M510,355 L455,355") + box(265, 320, 190, 70, "k", ["Closes again with", "a later-attempt code"], { size: 16, lh: 23 }) +
+  text(130, 340, "A batch left open for days", { size: 16, m: true }) + text(130, 362, "leaves money unsettled.", { size: 16, m: true }));
+
+D["fee-direction"] = wrap(720, 380, "Which way a fee runs", "Two columns with invented numbers. On a purchase of 100.00 with 0.30 interchange, the acquirer is credited the amount minus interchange, 99.70. On a cash withdrawal of 100.00 with a 1.50 fee, the acquirer is credited the amount plus the fee, 101.50.",
+  `<rect x="30" y="24" width="320" height="290" rx="16" class="k"/><rect x="370" y="24" width="320" height="290" rx="16" class="s"/>` +
+  text(190, 62, "A purchase", { size: 22, bold: true }) + text(530, 62, "A cash withdrawal", { size: 22, bold: true }) +
+  lines(190, 112, ["Cardholder buys for 100.00", "Interchange is 0.30"], { size: 18, lh: 28 }) + lines(530, 112, ["Cardholder takes out 100.00", "The fee is 1.50"], { size: 18, lh: 28 }) +
+  `<path d="M60,170 L320,170 M400,170 L660,170" class="ln"/>` +
+  text(190, 208, "The acquirer is credited", { size: 16, m: true }) + text(530, 208, "The acquirer is credited", { size: 16, m: true }) +
+  text(190, 250, "amount minus interchange", { size: 18 }) + text(190, 288, "99.70", { size: 28, bold: true }) +
+  text(530, 250, "amount plus the fee", { size: 18 }) + text(530, 288, "101.50", { size: 28, bold: true }) +
+  text(360, 350, "Invented numbers. Real rates depend on region, card and how it was used.", { size: 17, m: true }));
+
+D["triage-order"] = (() => {
+  const st = [["Symptom", "What exactly happened?"], ["Outcome and timing", "Result, and when?"], ["Ids and order", "Do ids and counters match?"], ["Data shape", "Is the data the right shape?"], ["Keys and state", "Are keys, proof and state valid?"], ["Act", "Smallest safe action, then write it down"]];
+  return wrap(720, 370, "A repeatable order for troubleshooting", "Six steps in two rows: the symptom in one line, outcome and timing, ids counters and ordering, data shape, keys proof and state, and finally the smallest safe action followed by a written record. Start with the symptom, not a theory.",
+    st.map((s, i) => { const r = Math.floor(i / 3), c = i % 3, x = 20 + c * 230, y = 30 + r * 140; return box(x, y, 210, 100, i === 5 ? "g" : "k", [s[0], ...(s[1].length > 28 ? [s[1].slice(0, s[1].lastIndexOf(" ", 26)), s[1].slice(s[1].lastIndexOf(" ", 26) + 1)] : [s[1]])], { size: 16, lh: 24 }) + badge(x + 8, y + 8, i + 1); }).join("") +
+    line("M230,80 L250,80") + line("M460,80 L480,80") + line("M230,220 L250,220") + line("M460,220 L480,220") + line("M585,130 L585,150 L125,150 L125,170") +
+    text(360, 340, "Start with the symptom, not a theory.", { size: 19, bold: true }));
+})();
+
+D["flag-decision"] = wrap(720, 400, "From flags to a decision", "A rule reads status flags in a fixed order. First, is any decline flag set? If so, decline. Otherwise, is any flag set that requires an online check? If so, go online. Otherwise approve. Flags that are notes only change nothing. A word with both an online flag and a decline flag must decline.",
+  box(30, 30, 300, 74, "p", ["1  Any decline flag set?"], { size: 19 }) + line("M330,67 L420,67") + text(375, 56, "yes", { size: 16, m: true }) + box(420, 30, 270, 74, "s", ["Decline"], { size: 21 }) +
+  line("M180,104 L180,150") + text(194, 134, "no", { size: 16, m: true, anchor: "start" }) +
+  box(30, 150, 300, 74, "p", ["2  Any online-check flag set?"], { size: 19 }) + line("M330,187 L420,187") + text(375, 176, "yes", { size: 16, m: true }) + box(420, 150, 270, 74, "k", ["Go online to the issuer"], { size: 19 }) +
+  line("M180,224 L180,270") + text(194, 254, "no", { size: 16, m: true, anchor: "start" }) +
+  box(30, 270, 300, 74, "g", ["3  Otherwise"], { size: 19 }) + line("M330,307 L420,307") + box(420, 270, 270, 74, "g", ["Approve"], { size: 21 }) +
+  text(360, 380, "Decline flags win. Notes-only flags change nothing, but explain what happened.", { size: 17, m: true }));
+
+D["pin-offset"] = wrap(720, 400, "How a PIN is checked with an offset", "When the PIN is chosen, the bank's module works out a natural PIN from the card number and a secret key, the customer picks their own PIN, and the bank stores only the offset, the difference between the two. When a PIN is checked, the module extracts the PIN from the block, works out the natural PIN again, applies the offset and compares. Everything happens inside secure hardware and nothing readable leaves.",
+  text(20, 30, "When the PIN is chosen", { size: 19, bold: true, anchor: "start" }) +
+  box(20, 44, 210, 90, "p", ["Natural PIN", "from card number and", "a secret key"], { size: 16, lh: 23 }) + box(255, 44, 210, 90, "k", ["Customer chooses", "their own PIN"], { size: 16, lh: 23 }) + box(490, 44, 210, 90, "g", ["Bank stores only", "the offset: the", "difference"], { size: 16, lh: 23 }) +
+  line("M230,89 L255,89") + line("M465,89 L490,89") +
+  text(20, 184, "When a PIN is checked", { size: 19, bold: true, anchor: "start" }) +
+  box(20, 198, 210, 90, "k", ["Extract the PIN", "from the block"], { size: 16, lh: 23 }) + box(255, 198, 210, 90, "p", ["Work out the", "natural PIN again"], { size: 16, lh: 23 }) + box(490, 198, 210, 90, "g", ["Apply the offset", "and compare"], { size: 16, lh: 23 }) +
+  line("M230,243 L255,243") + line("M465,243 L490,243") +
+  text(360, 332, "All of this happens inside secure hardware.", { size: 19, bold: true }) + text(360, 362, "Nothing readable leaves the module.", { size: 17, m: true }));
+
+D["chargeback-parties"] = (() => {
+  const xs = [20, 160, 300, 440, 580], names = [["Cardholder"], ["Issuer"], ["Card scheme"], ["Acquirer"], ["Merchant"]];
+  return wrap(720, 400, "Five parties and three stages of a chargeback", "Five parties from left to right: cardholder, issuer, card scheme, acquirer and merchant. Stage one, the chargeback, moves money back from the merchant's side first. Stage two, representment, carries the merchant's evidence the other way, and money returns only if the merchant wins. Stage three, escalation, is reached by few cases.",
+    names.map((n, i) => box(xs[i], 30, 118, 84, i === 0 || i === 1 ? "p" : i === 2 ? "s" : "g", n, { size: 15, lh: 22 })).join("") +
+    line("M640,150 L80,150", { dash: true }) + text(360, 140, "1 Chargeback: the money moves back first", { size: 17, bold: true }) +
+    line("M80,196 L640,196") + text(360, 186, "2 Representment: the merchant's evidence, if it responds", { size: 17, bold: true }) +
+    box(170, 240, 380, 64, "s", ["3 Escalation", "few cases reach this stage"], { size: 18, lh: 25 }) +
+    text(360, 352, "The money returns to the merchant only if it wins.", { size: 18, m: true }));
+})();
+
+D["given-when-then"] = wrap(720, 400, "Acceptance criteria you can test", "A criterion has three parts. Given a card that cannot cover the amount, when the payment is submitted, then it is declined with the right code and the customer is offered another way to pay. Write the happy path first, then the declines, the retries and the duplicates.",
+  [["Given", "a card that cannot", "cover the amount", "k"], ["When", "the payment is", "submitted", "p"], ["Then", "it is declined with the", "right code and the customer", "is offered another way to pay", "g"]].map((c, i) => { const x = 20 + i * 230; return `<rect x="${x}" y="30" width="210" height="150" rx="16" class="${c[c.length - 1]}"/>` + text(x + 105, 66, c[0], { size: 22, bold: true }) + lines(x + 105, 104, c.slice(1, -1), { size: 15, lh: 24 }); }).join("") +
+  line("M230,105 L250,105") + line("M460,105 L480,105") +
+  text(360, 226, "Write them in this order", { size: 19, bold: true }) +
+  ["Happy path", "Declines", "Retries", "Duplicates"].map((t, i) => box(20 + i * 175, 246, 155, 56, "s", [t], { size: 18 }) + badge(26 + i * 175, 246, i + 1)).join("") +
+  text(360, 350, "A criterion that cannot be tested is a wish, not a requirement.", { size: 18, m: true }));
+
 module.exports = D;

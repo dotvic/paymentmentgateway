@@ -1593,7 +1593,7 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
         const c2 = await I("POST", "/v1/academy/courses/payment-rails/tasks/check"); assert.equal(c2.body.tasks_done, 2, JSON.stringify(c2.body));
       }
       { // Lesson diagrams
-        const slugs = Object.keys(require("./content/diagrams.js")); assert.equal(slugs.length, 38);
+        const slugs = Object.keys(require("./content/diagrams.js")); assert.equal(slugs.length, 47);
         for (const sl of slugs) { const r = await fetch(BASE + "/diagrams/" + sl + ".svg"); assert.equal(r.status, 200, sl); assert.ok((r.headers.get("content-type") || "").startsWith("image/svg+xml")); const x = await r.text(); assert.ok(x.includes("<title") && x.includes("<desc") && !x.includes("<script") && x.length < 40000, sl); }
         assert.notEqual((await fetch(BASE + "/diagrams/nope.svg")).status, 200); assert.notEqual((await fetch(BASE + "/diagrams/..%2fserver.svg")).status, 200);
         const lp = await (await fetch(BASE + "/academy/card-payment-deep-dive")).text();
