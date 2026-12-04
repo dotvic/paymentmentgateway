@@ -60,4 +60,132 @@ D["fee-split"] = (() => {
     text(360, 382, "Rates are invented for teaching. Real fees depend on card, country and contract.", { size: 17, m: true }));
 })();
 
+D["three-ds-flows"] = (() => {
+  const xs = [26, 202, 378, 554], w = 138;
+  const row = (y, title, steps, last) => text(26, y - 14, title, { size: 21, bold: true, anchor: "start" }) +
+    steps.map((s, i) => box(xs[i], y, w, 104, i === 2 ? last : i === 3 ? "p" : "k", s, { size: 16, lh: 23, boldFirst: false })).join("") +
+    [0, 1, 2].map((i) => line(`M${xs[i] + w},${y + 52} L${xs[i + 1]},${y + 52}`)).join("");
+  return wrap(720, 400, "3-D Secure: frictionless and challenge flows", "Two rows of four steps. Frictionless flow: the merchant sends payment and device data, the issuer judges the risk as low, approves with no extra step, and the result goes into the authorisation request with an ECI value. Challenge flow: the merchant sends the same data, the issuer judges the risk as higher, the shopper proves who they are, for example in a banking app, and the result goes into the authorisation request with an ECI value.",
+    row(52, "Frictionless: the issuer is happy", [["Merchant sends", "payment and", "device data"], ["Issuer judges", "the risk:", "low"], ["Approved with", "no extra step", "for the shopper"], ["Result goes", "into the request", "with the ECI"]], "g") +
+    row(214, "Challenge: the issuer asks the shopper", [["Merchant sends", "payment and", "device data"], ["Issuer judges", "the risk:", "higher"], ["Shopper proves", "who they are,", "in a bank app"], ["Result goes", "into the request", "with the ECI"]], "s") +
+    text(360, 372, "Either way the result travels as authentication data.", { size: 17, m: true }));
+})();
+
+D["anna-pays-ben"] = wrap(720, 470, "Anna pays Ben 100", "Anna at Bank 1 pays Ben at Bank 2. Bank 1 reduces Anna's balance from 500 to 400 and sends a message through a clearing system. Bank 2 increases Ben's balance from 200 to 300. Bank 1 now owes Bank 2 100. At settlement, 100 moves from Bank 1's central bank account, 10,000 to 9,900, to Bank 2's, 8,000 to 8,100.",
+  box(30, 30, 200, 80, "p", ["Bank 1", "Anna's bank"]) + box(265, 30, 190, 80, "s", ["Clearing", "system"]) + box(490, 30, 200, 80, "p", ["Bank 2", "Ben's bank"]) +
+  line("M230,70 L265,70") + line("M455,70 L490,70") +
+  line("M130,110 L130,150") + line("M590,150 L590,110") +
+  box(30, 150, 200, 64, "k", ["Anna 500 to 400"], { boldFirst: false }) + box(490, 150, 200, 64, "k", ["Ben 200 to 300"], { boldFirst: false }) +
+  text(360, 258, "Bank 1 now owes Bank 2 100", { size: 20, bold: true }) +
+  `<rect x="30" y="284" width="660" height="132" rx="18" class="bg" stroke-dasharray="8 7"/>` + text(360, 310, "Accounts at the central bank", { size: 18, m: true }) +
+  box(60, 332, 250, 66, "p", ["Bank 1 reserve", "10,000 to 9,900"], { lh: 24 }) + box(410, 332, 250, 66, "p", ["Bank 2 reserve", "8,000 to 8,100"], { lh: 24 }) +
+  line("M310,365 L410,365") + text(360, 354, "100", { size: 20, bold: true }) +
+  badge(34, 34, 1) + badge(34, 154, 2) + badge(269, 34, 3) + badge(494, 154, 4) + badge(190, 258, 5) + badge(64, 336, 6) +
+  text(360, 448, "1 instruct   2 debit Anna   3 message   4 credit Ben   5 mutual debt   6 settle", { size: 17, m: true }));
+
+D["gross-vs-net"] = (() => {
+  const node = (cx, cy, n) => `<rect x="${cx - 35}" y="${cy - 25}" width="70" height="50" rx="12" class="p"/>` + text(cx, cy + 8, n, { size: 24, bold: true });
+  const panel = (ox, title, arrows, labels, foot1, foot2) =>
+    text(ox + 165, 44, title, { size: 22, bold: true }) + node(ox + 165, 110, "A") + node(ox + 65, 260, "B") + node(ox + 265, 260, "C") + arrows + labels +
+    text(ox + 165, 340, foot1, { size: 20, bold: true }) + text(ox + 165, 368, foot2, { size: 18, m: true });
+  return wrap(720, 440, "Gross and net settlement", "Three banks owe each other: A owes B 100, B owes C 80, C owes A 50. Gross settlement makes three separate payments that move 230 in total. Net settlement works out positions: A must pay 50, B is owed 20, C is owed 30. One payment run moves 50 in total, with A paying 20 to B and 30 to C.",
+    panel(20, "Gross: one by one", line("M160,135 L95,235") + line("M120,260 L248,260") + line("M270,235 L205,135"),
+      text(108, 188, "100", { size: 19, anchor: "end" }) + text(165, 250, "80", { size: 19 }) + text(250, 188, "50", { size: 19, anchor: "start" }), "3 settlements", "230 moves in total") +
+    panel(370, "Net: positions first", line("M510,135 L445,235") + line("M560,135 L625,235"),
+      text(458, 188, "20", { size: 19, anchor: "end" }) + text(612, 188, "30", { size: 19, anchor: "start" }), "1 payment run", "50 moves in total") +
+    text(360, 412, "Same debts. Net positions: A -50, B +20, C +30, which add up to zero.", { size: 18, m: true }));
+})();
+
+D["push-vs-pull"] = (() => {
+  const xs = [40, 210, 380, 550], w = 130, names = ["Payer", "Payer's bank", "Payee's bank", "Payee"];
+  const boxes = (y) => names.map((n, i) => box(xs[i], y, w, 60, i === 0 || i === 3 ? "k" : "p", [n], { size: 18, boldFirst: true })).join("");
+  const push = [0, 1, 2].map((i) => line(`M${xs[i] + w},90 L${xs[i + 1]},90`)).join("");
+  const pull = [0, 1, 2].map((i) => line(`M${xs[i + 1]},256 L${xs[i] + w},256`) + line(`M${xs[i] + w},276 L${xs[i + 1]},276`, { dash: true })).join("");
+  return wrap(720, 420, "Pushing and pulling money", "Two rows. In a credit transfer the payer starts the payment: the instruction and the money travel from the payer through the payer's bank and the payee's bank to the payee. In a direct debit the payee starts it under a mandate the payer signed: the collection request travels from the payee back to the payer's bank, and the money follows in the other direction.",
+    text(40, 36, "Credit transfer: the payer pushes", { size: 21, bold: true, anchor: "start" }) + boxes(60) + push +
+    text(360, 150, "The payer starts it, so the payer's bank checks funds and sends.", { size: 17, m: true }) +
+    text(40, 206, "Direct debit: the payee pulls", { size: 21, bold: true, anchor: "start" }) + boxes(230) + pull +
+    text(360, 320, "The payee asks for the money, under a mandate the payer signed.", { size: 17, m: true }) +
+    text(360, 342, "Solid arrows: the request. Dashed arrows: the money that follows.", { size: 17, m: true }) +
+    text(360, 392, "Same ledger entries at the end. What differs is who gives the instruction.", { size: 18, m: true }));
+})();
+
+D["instant-timeline"] = (() => {
+  const n = 6, bw = 104, gap = 8, x0 = 28, ev = [["Payer's bank", "checks funds", "and screens"], ["Sent to the", "instant", "system"], ["Funds held,", "sent to the", "payee's bank"], ["Payee's bank", "checks and", "credits payee"], ["Confirmation", "travels back", "to the payer"], ["Both sides", "see the", "final status"]];
+  const cx = (i) => x0 + i * (bw + gap) + bw / 2;
+  return wrap(720, 420, "An instant payment in five seconds", "Six steps at seconds 0 to 5 after the payer taps confirm: the payer's bank checks funds, sends the instruction to the instant system, the system reserves funds and forwards it, the payee's bank credits the payee, confirmation returns, and both sides see the final status. For comparison, a batch credit transfer can take until the end of the next business day.",
+    text(360, 36, "Seconds after the payer taps confirm", { size: 21, bold: true }) + `<path d="M${cx(0)},84 L${cx(5)},84" class="ln"/>` +
+    ev.map((e, i) => badge(cx(i), 84, i) + `<rect x="${x0 + i * (bw + gap)}" y="124" width="${bw}" height="96" rx="14" class="${i === 5 ? "g" : "k"}"/>` + lines(cx(i), 156, e, { size: 14, lh: 22 })).join("") +
+    text(360, 266, "For comparison (not to scale)", { size: 18, m: true }) +
+    `<rect x="28" y="282" width="664" height="34" rx="17" class="k"/>` + text(360, 305, "Batch credit transfer: by the end of the next business day", { size: 17 }) +
+    `<rect x="28" y="332" width="12" height="34" rx="6" class="g"/>` + text(54, 355, "Instant: seconds", { size: 17, anchor: "start" }) +
+    text(360, 396, "Instant payments are final quickly, so the checks happen before the money moves.", { size: 17, m: true }));
+})();
+
+D["correspondent-chain"] = (() => {
+  const xs = [40, 210, 380, 550], w = 130;
+  const top = [["Sender", "company"], ["Sender's", "bank"], ["Intermediary", "bank"], ["Beneficiary's", "bank"]];
+  const val = [["1,000.00 USD", "instructed"], ["Rate 0.9200", "920.00 EUR"], ["Fee -15.00", "905.00 EUR"], ["Fee -5.00", "900.00 EUR"]];
+  return wrap(720, 430, "Why the receiver is short", "A company sends 1,000.00 USD to a euro account using shared charges. The sender's bank converts it at 0.9200 to 920.00 EUR. The intermediary bank takes a fee of 15.00, leaving 905.00 EUR. The beneficiary's bank takes 5.00, so the beneficiary receives 900.00 EUR. With OUR charges the sender would pay the 20.00 of fees and the beneficiary would receive 920.00 EUR.",
+    top.map((t, i) => box(xs[i], 40, w, 72, i === 2 ? "s" : i === 0 ? "k" : "p", t, { size: 18, lh: 24 })).join("") +
+    [0, 1, 2].map((i) => line(`M${xs[i] + w},76 L${xs[i + 1]},76`)).join("") +
+    val.map((v, i) => `<path d="M${xs[i] + w / 2},112 L${xs[i] + w / 2},150" class="ln dash"/>` + box(xs[i], 150, w, 72, i === 3 ? "g" : "k", v, { size: 17, lh: 24, boldFirst: i === 3 })).join("") +
+    text(360, 262, "Each hop is a ledger move at an account the banks hold with each other.", { size: 17, m: true }) +
+    box(60, 290, 600, 96, "k", ["Shared charges (SHA): the beneficiary receives 900.00 EUR", "With OUR, the sender pays the 20.00 of fees: 920.00 EUR arrives", "The exchange rate also carries a margin the bank earns"], { size: 17, lh: 28, boldFirst: true }));
+})();
+
+D["merchant-lifecycle"] = (() => {
+  const xs = [20, 200, 380, 560], w = 140, st = [["Apply", "Sales"], ["Onboard", "Compliance"], ["Underwrite", "Risk"], ["Go live", "Operations"], ["Monitor", "Risk watch"], ["Disputes", "Dispute team"], ["Review", "Account team"], ["Offboard", "Ops and risk"]];
+  const b = (i) => { const r = i < 4 ? 0 : 1, c = i % 4, y = r ? 200 : 40; return box(xs[c], y, w, 96, r ? "g" : "k", st[i], { size: 19, lh: 26 }) + badge(xs[c] + 6, y + 6, i + 1); };
+  return wrap(720, 400, "The merchant lifecycle", "Eight stages in two rows. Top row: apply with sales, onboard with compliance, underwrite with risk, go live with operations. Bottom row: monitor with risk monitoring, handle disputes with dispute operations, review with the account team, and offboard with operations and risk. Each stage hands information to the next.",
+    st.map((s, i) => b(i)).join("") +
+    [0, 1, 2].map((i) => line(`M${xs[i] + w},88 L${xs[i + 1]},88`)).join("") + [0, 1, 2].map((i) => line(`M${xs[i] + w},248 L${xs[i + 1]},248`)).join("") +
+    line("M630,136 L630,168 L90,168 L90,200") +
+    text(360, 350, "Each stage hands information to the next.", { size: 19 }) + text(360, 378, "Gaps at the handovers are where problems hide.", { size: 18, m: true }));
+})();
+
+D["who-is-who"] = (() => {
+  const cards = [
+    [20, "g", "Acquirer", [["Network contract", ["Direct member"]], ["Checks the merchant", ["The acquirer"]], ["Bears the loss", ["The acquirer"]]]],
+    [255, "s", "Facilitator", [["Network contract", ["Through an acquirer"]], ["Checks the merchant", ["The facilitator,", "under acquirer rules"]], ["Bears the loss", ["Facilitator first,", "acquirer behind it"]]]],
+    [490, "k", "Reseller or ISO", [["Network contract", ["None: sells services", "for an acquirer"]], ["Checks the merchant", ["The acquirer; reseller", "collects documents"]], ["Bears the loss", ["The acquirer"]]]],
+  ];
+  return wrap(720, 450, "Who is who between merchant and network", "Three columns. An acquirer is a direct member of the card networks, checks the merchant itself and bears the loss. A payment facilitator works through an acquirer, checks its sub-merchants under the acquirer's rules, and bears the loss first with the acquirer behind it. A reseller or independent sales organisation sells services for an acquirer, with the acquirer checking the merchant and bearing the loss.",
+    cards.map((c) => `<rect x="${c[0]}" y="24" width="210" height="318" rx="16" class="${c[1]}"/>` + text(c[0] + 105, 62, c[2], { size: 22, bold: true }) +
+      c[3].map((s, i) => text(c[0] + 105, 100 + i * 78, s[0], { size: 15, m: true }) + lines(c[0] + 105, 124 + i * 78, s[1], { size: 18, lh: 22 })).join("")).join("") +
+    text(360, 376, "Names are used loosely. Always ask three things:", { size: 18, m: true }) +
+    text(360, 402, "who holds the network contract, who checks the merchant,", { size: 18, m: true }) + text(360, 428, "and who pays if it goes wrong?", { size: 18, m: true }));
+})();
+
+D["exposure-by-delivery"] = (() => {
+  const rows = [["Bookshop", "ships in 3 days", 30000, "g"], ["Furniture maker", "6 weeks lead time", 420000, "s"], ["Travel agency", "trips 60 days ahead", 600000, "p"]];
+  const fmt = (n) => n.toLocaleString("en-US");
+  return wrap(720, 400, "Exposure grows with the delivery gap", "Three merchants each take 300,000 a month in card payments. The bookshop ships in 3 days and has an exposure of 30,000. The furniture maker has a 6 week lead time and an exposure of 420,000. The travel agency sells trips 60 days ahead and has an exposure of 600,000, twenty times the bookshop. Exposure equals monthly volume times days between payment and delivery, divided by 30.",
+    text(360, 36, "Exposure = monthly volume x days from payment to delivery / 30", { size: 19, bold: true }) +
+    text(360, 62, "All three take 300,000 a month. The amounts are invented for teaching.", { size: 17, m: true }) +
+    rows.map((r, i) => { const y = 96 + i * 82, bw = Math.max(18, 450 * r[2] / 600000), inside = r[2] > 100000;
+      return text(30, y + 22, r[0], { size: 18, bold: true, anchor: "start" }) + text(30, y + 44, r[1], { size: 15, m: true, anchor: "start" }) +
+        `<rect x="200" y="${y}" width="${bw}" height="52" rx="10" class="${r[3]}"/>` +
+        (inside ? text(200 + bw - 14, y + 33, fmt(r[2]), { size: 22, bold: true, anchor: "end" }) : text(200 + bw + 12, y + 33, fmt(r[2]), { size: 22, bold: true, anchor: "start" })); }).join("") +
+    text(360, 372, "Same volume, twenty times the exposure. Business model matters more than size.", { size: 18, m: true }));
+})();
+
+D["chargeback-workflow"] = (() => {
+  const xs = [20, 260, 500], w = 200, one = [["Receive and match", "from the network"], ["Debit and notify", "merchant is told"], ["Collect evidence", "the merchant's job"]], two = [["Review", "operations checks it"], ["Respond", "acquirer submits"], ["Outcome", "issuer decides"]];
+  const sx = (d) => 40 + 640 * d / 30;
+  return wrap(720, 450, "The chargeback workflow and layered deadlines", "Six steps in two rows: receive and match, debit and notify, collect evidence, then review, respond and outcome. Below, a timeline of invented days shows two layered deadlines: the merchant must reply by day 20, and the acquirer must respond to the network by day 30. Missing either loses the case by default.",
+    one.map((s, i) => box(xs[i], 28, w, 80, "k", s, { size: 18, lh: 26 }) + badge(xs[i] + 8, 28, i + 1)).join("") +
+    two.map((s, i) => box(xs[i], 148, w, 80, i === 2 ? "g" : "p", s, { size: 18, lh: 26 }) + badge(xs[i] + 8, 148, i + 4)).join("") +
+    [0, 1].map((i) => line(`M${xs[i] + w},68 L${xs[i + 1]},68`)).join("") + [0, 1].map((i) => line(`M${xs[i] + w},188 L${xs[i + 1]},188`)).join("") +
+    line("M600,108 L600,128 L120,128 L120,148") +
+    text(360, 276, "Deadlines are layered (invented days)", { size: 19, bold: true }) +
+    `<rect x="${sx(0)}" y="296" width="${sx(20) - sx(0)}" height="34" class="g"/><rect x="${sx(20)}" y="296" width="${sx(30) - sx(20)}" height="34" class="s"/>` +
+    text((sx(0) + sx(20)) / 2, 319, "merchant gathers evidence", { size: 16 }) + text((sx(20) + sx(30)) / 2, 319, "review, submit", { size: 16 }) +
+    [0, 20, 30].map((d) => `<path d="M${sx(d)},330 L${sx(d)},342" class="ln"/>`).join("") +
+    text(sx(0), 362, "Day 0", { size: 17, bold: true, anchor: "start" }) + text(sx(0), 382, "case arrives", { size: 15, m: true, anchor: "start" }) +
+    text(sx(20), 362, "Day 20", { size: 17, bold: true }) + text(sx(20), 382, "merchant deadline", { size: 15, m: true }) +
+    text(sx(30) + 4, 362, "Day 30", { size: 17, bold: true, anchor: "end" }) + text(sx(30) + 4, 382, "network deadline", { size: 15, m: true, anchor: "end" }) +
+    text(360, 428, "Miss either deadline and the case is lost by default.", { size: 18, m: true }));
+})();
+
 module.exports = D;
