@@ -1110,11 +1110,11 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
       // academy
       const acct = (await raw("POST", "/v1/accounts")).body.api_key, A = (m, p, b) => raw(m, p, b, acct);
       assert.equal((await raw("GET", "/v1/academy/progress")).status, 401);
-      assert.equal((await raw("GET", "/v1/academy/courses")).body.courses.length, 41);
+      assert.equal((await raw("GET", "/v1/academy/courses")).body.courses.length, 42);
       {
         const cs = (await raw("GET", "/v1/academy/courses")).body.courses;
         const n = (st) => cs.filter((c) => c.status === st).length;
-        assert.equal(n("flagship"), 5); assert.equal(n("superseded"), 9); assert.equal(n("companion"), 5); assert.equal(n("standalone"), 22);
+        assert.equal(n("flagship"), 6); assert.equal(n("superseded"), 9); assert.equal(n("companion"), 5); assert.equal(n("standalone"), 22);
         assert.equal(cs.find((c) => c.id === "settlement").replaced_by, "card-payment-deep-dive");
         assert.equal(cs.find((c) => c.id === "chargeback-journey").companion_of, "disputes-fraud-risk");
         const cat = await (await fetch(BASE + "/academy")).text();
