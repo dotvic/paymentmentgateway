@@ -2,7 +2,7 @@
 // Deepening of standalone and companion courses (wave 1, December 2026). Each spec keeps the lesson ids,
 // order, lab tasks and quiz positions of the original course. Existing lessons are rewritten longer, new
 // lessons are appended at the end, and extra quiz questions are appended.
-const SPECS = ["transaction-types"];
+const SPECS = ["transaction-types", "payments-capstone"];
 module.exports = function (courses) {
   const byId = Object.fromEntries(courses.map((c) => [c.id, c]));
   for (const name of SPECS) {
