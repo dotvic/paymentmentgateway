@@ -1111,6 +1111,22 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
       const acct = (await raw("POST", "/v1/accounts")).body.api_key, A = (m, p, b) => raw(m, p, b, acct);
       assert.equal((await raw("GET", "/v1/academy/progress")).status, 401);
       assert.equal((await raw("GET", "/v1/academy/courses")).body.courses.length, 40);
+      {
+        const cs = (await raw("GET", "/v1/academy/courses")).body.courses;
+        const n = (st) => cs.filter((c) => c.status === st).length;
+        assert.equal(n("flagship"), 4); assert.equal(n("superseded"), 9); assert.equal(n("companion"), 5); assert.equal(n("standalone"), 22);
+        assert.equal(cs.find((c) => c.id === "settlement").replaced_by, "card-payment-deep-dive");
+        assert.equal(cs.find((c) => c.id === "chargeback-journey").companion_of, "disputes-fraud-risk");
+        const cat = await (await fetch(BASE + "/academy")).text();
+        assert.ok(cat.includes("Flagship courses") && cat.includes("replaced by a flagship") && cat.includes("Lab companion"));
+        const old = await (await fetch(BASE + "/academy/settlement")).text();
+        assert.ok(old.includes("has been replaced") && old.includes('href="/academy/card-payment-deep-dive"'));
+        const comp = await (await fetch(BASE + "/academy/chargeback-journey")).text();
+        assert.ok(comp.includes("Lab companion."));
+        const lp = (await raw("GET", "/v1/learning-paths")).body;
+        const supers = new Set(cs.filter((c) => c.status === "superseded").map((c) => c.id));
+        for (const p of lp.paths) { const ids = p.courses.map((c) => c.id); assert.equal(new Set(ids).size, ids.length, "dup in " + p.id); for (const id of ids) assert.ok(!supers.has(id), id + " in " + p.id); }
+      }
       const crs = (await raw("GET", "/v1/academy/courses/card-payments")).body; assert.ok(crs.quiz.every((q) => Object.keys(q).sort().join() === "options,question"), "answer key never sent");
       for (let i = 0; i < 4; i++) assert.equal((await A("POST", `/v1/academy/courses/card-payments/lessons/${i}/complete`)).status, 200);
       assert.equal((await A("POST", "/v1/academy/courses/card-payments/lessons/9/complete")).status, 404);
@@ -1559,7 +1575,7 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
         for (const u of ["/academy/paths", "/academy/placement"]) { const r = await fetch(BASE + u); assert.equal(r.status, 200, u); }
         const lp = await (await fetch(BASE + "/v1/learning-paths")).json(); assert.equal(lp.paths.length, 6);
         const ids = new Set((await (await fetch(BASE + "/v1/academy/courses")).json()).courses.map((c) => c.id));
-        for (const p of lp.paths) { assert.ok(p.courses.length >= 6); for (const c of p.courses) assert.ok(ids.has(c.id), c.id); }
+        for (const p of lp.paths) { assert.ok(p.courses.length >= 4); for (const c of p.courses) assert.ok(ids.has(c.id), c.id); }
         const pq = await (await fetch(BASE + "/v1/placement/questions")).json(); assert.equal(pq.questions.length, 12);
         assert.ok(pq.questions.every((x) => x.options.length === 4 && x.a === undefined && x.right === undefined && x.why === undefined));
         const post = async (answers) => { const r = await fetch(BASE + "/v1/placement/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ answers }) }); return { status: r.status, body: await r.json() }; };

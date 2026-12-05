@@ -64,6 +64,7 @@ m.textContent=r.status===201?"Submitted. It will appear once approved.":Z.msg(r)
 document.addEventListener("click",async function(e){var id=e.target.dataset&&e.target.dataset.del;if(id){await Z.api("DELETE","/v1/careers/jobs/"+id);mine();}});mine();`;
     return UI.shell({ title: "Post a job – Zanboxx Careers", description: "Post a fintech job for review.", active: "careers", body, script });
   }
+  const liveCourse = (id) => (ACAD.find((x) => x.id === id) || {}).replacedBy || id;
   const courseTitle = (id) => (ACAD.find((c) => c.id === id) || {}).title || id;
   const searchLinks = (p) => { const q = encodeURIComponent(p.search || p.title); return `<a href="https://www.linkedin.com/jobs/search/?keywords=${q}" target="_blank" rel="noopener noreferrer nofollow">LinkedIn</a> · <a href="https://www.indeed.com/jobs?q=${q}" target="_blank" rel="noopener noreferrer nofollow">Indeed</a>`; };
   function pathsPage() {
@@ -72,7 +73,7 @@ document.addEventListener("click",async function(e){var id=e.target.dataset&&e.t
   }
   function pathPage(p) {
     const body = `<div class="crumbs"><a href="/careers/paths">Career paths</a></div><h1>${esc(p.title)}</h1><p class="lede">${esc(p.summary)}</p><h2>A typical day</h2><p>${esc(p.day)}</p><h2>Skills and where to learn them</h2>
-<ul>${p.skills.map(([s, c]) => `<li><strong>${esc(s)}</strong> — course: <a href="/academy/${esc(c)}">${esc(courseTitle(c))}</a> <span class="tag" data-c="${esc(c)}"></span></li>`).join("")}</ul>
+<ul>${p.skills.map(([s, c]) => `<li><strong>${esc(s)}</strong> — course: <a href="/academy/${esc(liveCourse(c))}">${esc(courseTitle(liveCourse(c)))}</a> <span class="tag" data-c="${esc(liveCourse(c))}"></span></li>`).join("")}</ul>
 <h2>Practise</h2><p>${esc(p.labs)} Open the <a href="/labs">Payment Labs</a>.</p><h2>Read next</h2><ul>${p.learn.map((l) => `<li><a href="/${esc(l)}">${esc(l)}</a></li>`).join("")}</ul>
 <h2>Find open roles</h2><p>Live searches on public job sites for this role. You leave Zanboxx, and Zanboxx does not vouch for any listing. ${searchLinks(p)}</p><p><a href="/careers">See roles posted on Zanboxx</a></p>`;
     const script = `if(Z.hasKey())Z.api("GET","/v1/academy/progress").then(function(r){(r.body.courses||[]).forEach(function(s){document.querySelectorAll('[data-c="'+s.course_id+'"]').forEach(function(e){e.textContent=s.complete?"completed":"";e.className=s.complete?"tag ok":"tag";});});});`;
@@ -116,7 +117,8 @@ o.innerHTML='<p><strong>Completed courses:</strong> '+(r.body.completed.length?r
       if (m === "GET" && path === "/v1/careers/mine") { send(res, 200, { data: Object.values(jobs()).filter((j) => j.account === acc.id).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(own) }); return true; }
       if (m === "GET" && path === "/v1/careers/profile") {
         const done = new Set(ACAD.filter((c) => { const p = acc.academy && acc.academy.courses[c.id]; return p && p.lessons.length === c.lessons.length && p.quiz.passed && c.tasks.every((t) => p.tasks[t.id]); }).map((c) => c.id));
-        send(res, 200, { completed: [...done].map(courseTitle), paths: PATHS.map((p) => { const have = p.skills.filter(([, c]) => done.has(c)).length; return { id: p.id, title: p.title, percent: Math.round(have / p.skills.length * 100), missing: p.skills.filter(([, c]) => !done.has(c)).map(([skill, course_id]) => ({ skill, course_id })) }; }) }); return true;
+        for (const c of ACAD) if (done.has(c.id)) for (const old of c.supersedes || []) done.add(old);
+        send(res, 200, { completed: [...done].map(courseTitle), paths: PATHS.map((p) => { const have = p.skills.filter(([, c]) => done.has(c)).length; return { id: p.id, title: p.title, percent: Math.round(have / p.skills.length * 100), missing: p.skills.filter(([, c]) => !done.has(c)).map(([skill, course_id]) => ({ skill, course_id: liveCourse(course_id) })) }; }) }); return true;
       }
       if (m === "POST" && path === "/v1/careers/jobs") {
         verified(acc);

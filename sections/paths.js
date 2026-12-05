@@ -15,6 +15,8 @@ module.exports = function ({ html, ctx, UI, esc }) {
     { id: "acquiring", title: "Acquiring, terminals and chip", who: "POS, terminal and certification teams", blurb: "Chip and contactless, terminal messages and batches, certification, chip data, PIN handling and the cryptography underneath.", courses: ["acquiring-operations", "card-present", "pos-acquiring", "terminal-messaging", "bits-bytes-and-tlv", "chip-data-bits-and-requests", "pin-security-journey", "payment-cryptography"] },
     { id: "newmethods", title: "New ways to pay", who: "People exploring wallets, QR, instalments and agents", blurb: "QR and mobile money, account-to-account payments, wallets, buy now pay later, platform payouts and AI agents that pay.", courses: ["qr-payments", "ussd-mobile-money", "account-to-account-payments", "mobile-wallets-hce", "buy-now-pay-later", "payouts-for-platforms", "ai-in-payments"] },
   ];
+  // A superseded course is replaced by its flagship inside every path, without duplicates.
+  for (const p of PATHS) { const out = []; for (const id of p.courses) { const to = byId[id] && byId[id].replacedBy ? byId[id].replacedBy : id; if (!out.includes(to)) out.push(to); } p.courses = out; }
   for (const p of PATHS) for (const id of p.courses) if (!byId[id]) throw new Error("paths: unknown course " + id);
   const pathView = (p) => ({ id: p.id, title: p.title, who: p.who, blurb: p.blurb, minutes: p.courses.reduce((n, id) => n + byId[id].minutes, 0), courses: p.courses.map((id) => ({ id, title: byId[id].title, level: byId[id].level, minutes: byId[id].minutes })) });
 
@@ -43,7 +45,7 @@ module.exports = function ({ html, ctx, UI, esc }) {
     const P = PATHS.map(pathView);
     const cards = P.map((p) => `<div class="card2" id="${esc(p.id)}" data-path="${esc(p.id)}"><span class="tag">${p.courses.length} courses</span> <span class="tag">about ${Math.round(p.minutes / 5) * 5} min</span><h3 style="margin:6px 0 2px">${esc(p.title)}</h3><p class="hint" style="margin:0 0 6px">${esc(p.who)}</p><p>${esc(p.blurb)}</p><p class="hint" data-sum="${esc(p.id)}"></p><ol class="pl">${p.courses.map((c, i) => `<li><span class="n">${i + 1}</span><a href="/academy/${esc(c.id)}">${esc(c.title)}</a><span class="hint">${esc(c.level)}</span><span class="st" data-c="${esc(c.id)}"></span></li>`).join("")}</ol></div>`).join("");
     const cols = P.map((p) => p.id);
-    const rows = COURSES.map((c) => `<tr><td><a href="/academy/${esc(c.id)}">${esc(c.title)}</a></td><td>${esc(c.level)}</td>${PATHS.map((p) => `<td>${p.courses.includes(c.id) ? "&#9679;" : ""}</td>`).join("")}</tr>`).join("");
+    const rows = COURSES.filter((c) => c.status !== "superseded").map((c) => `<tr><td><a href="/academy/${esc(c.id)}">${esc(c.title)}</a></td><td>${esc(c.level)}</td>${PATHS.map((p) => `<td>${p.courses.includes(c.id) ? "&#9679;" : ""}</td>`).join("")}</tr>`).join("");
     const body = `${css}<div class="crumbs"><a href="/academy">Fintech Academy</a> / Learning paths</div><h1>Learning paths</h1>
 <p class="lede">There are a lot of courses to choose from. Pick the path that matches your job, take the courses in order, and your progress shows against each one. Not sure where to start? <a href="/academy/placement">Take the 12-question placement test</a>.</p>
 <div class="pgrid">${cards}</div>
