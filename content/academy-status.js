@@ -16,12 +16,12 @@ const SUPERSEDED = {
 };
 const COMPANION = {
   "chargeback-journey": "disputes-fraud-risk",
-  "fees-clearing-reconciliation": "card-payment-deep-dive",
+  "fees-clearing-reconciliation": "settlement-reconciliation-finance",
   "merchant-risk": "acquiring-operations",
   "3ds-assurance": "card-payment-deep-dive",
   "transaction-types": "card-payment-deep-dive",
 };
-const FLAGSHIPS = ["card-payment-deep-dive", "bank-payments-deep-dive", "acquiring-operations", "disputes-fraud-risk"];
+const FLAGSHIPS = ["card-payment-deep-dive", "bank-payments-deep-dive", "acquiring-operations", "disputes-fraud-risk", "settlement-reconciliation-finance"];
 module.exports = function (courses) {
   const byId = Object.fromEntries(courses.map((c) => [c.id, c]));
   for (const [id, to] of Object.entries(SUPERSEDED)) { if (!byId[id] || !byId[to]) throw new Error("academy-status: unknown course " + id + " or " + to); byId[id].status = "superseded"; byId[id].replacedBy = to; (byId[to].supersedes = byId[to].supersedes || []).push(id); }

@@ -1110,11 +1110,11 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
       // academy
       const acct = (await raw("POST", "/v1/accounts")).body.api_key, A = (m, p, b) => raw(m, p, b, acct);
       assert.equal((await raw("GET", "/v1/academy/progress")).status, 401);
-      assert.equal((await raw("GET", "/v1/academy/courses")).body.courses.length, 40);
+      assert.equal((await raw("GET", "/v1/academy/courses")).body.courses.length, 41);
       {
         const cs = (await raw("GET", "/v1/academy/courses")).body.courses;
         const n = (st) => cs.filter((c) => c.status === st).length;
-        assert.equal(n("flagship"), 4); assert.equal(n("superseded"), 9); assert.equal(n("companion"), 5); assert.equal(n("standalone"), 22);
+        assert.equal(n("flagship"), 5); assert.equal(n("superseded"), 9); assert.equal(n("companion"), 5); assert.equal(n("standalone"), 22);
         assert.equal(cs.find((c) => c.id === "settlement").replaced_by, "card-payment-deep-dive");
         assert.equal(cs.find((c) => c.id === "chargeback-journey").companion_of, "disputes-fraud-risk");
         const cat = await (await fetch(BASE + "/academy")).text();
@@ -1573,7 +1573,7 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
       }
       { // Learning paths and placement test
         for (const u of ["/academy/paths", "/academy/placement"]) { const r = await fetch(BASE + u); assert.equal(r.status, 200, u); }
-        const lp = await (await fetch(BASE + "/v1/learning-paths")).json(); assert.equal(lp.paths.length, 6);
+        const lp = await (await fetch(BASE + "/v1/learning-paths")).json(); assert.equal(lp.paths.length, 7);
         const ids = new Set((await (await fetch(BASE + "/v1/academy/courses")).json()).courses.map((c) => c.id));
         for (const p of lp.paths) { assert.ok(p.courses.length >= 4); for (const c of p.courses) assert.ok(ids.has(c.id), c.id); }
         const pq = await (await fetch(BASE + "/v1/placement/questions")).json(); assert.equal(pq.questions.length, 12);
@@ -1609,7 +1609,7 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
         const c2 = await I("POST", "/v1/academy/courses/payment-rails/tasks/check"); assert.equal(c2.body.tasks_done, 2, JSON.stringify(c2.body));
       }
       { // Lesson diagrams
-        const slugs = Object.keys(require("./content/diagrams.js")); assert.equal(slugs.length, 47);
+        const slugs = Object.keys(require("./content/diagrams.js")); assert.equal(slugs.length, 53);
         for (const sl of slugs) { const r = await fetch(BASE + "/diagrams/" + sl + ".svg"); assert.equal(r.status, 200, sl); assert.ok((r.headers.get("content-type") || "").startsWith("image/svg+xml")); const x = await r.text(); assert.ok(x.includes("<title") && x.includes("<desc") && !x.includes("<script") && x.length < 40000, sl); }
         assert.notEqual((await fetch(BASE + "/diagrams/nope.svg")).status, 200); assert.notEqual((await fetch(BASE + "/diagrams/..%2fserver.svg")).status, 200);
         const lp = await (await fetch(BASE + "/academy/card-payment-deep-dive")).text();

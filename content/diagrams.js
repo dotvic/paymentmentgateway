@@ -493,4 +493,52 @@ D["given-when-then"] = wrap(720, 400, "Acceptance criteria you can test", "A cri
   ["Happy path", "Declines", "Retries", "Duplicates"].map((t, i) => box(20 + i * 175, 246, 155, 56, "s", [t], { size: 18 }) + badge(26 + i * 175, 246, i + 1)).join("") +
   text(360, 350, "A criterion that cannot be tested is a wish, not a requirement.", { size: 18, m: true }));
 
+D["money-trail"] = wrap(720, 340, "The money trail of one sale", "A waterfall. The customer pays 100.00. The processing fee of 1.60, which is 1.5 percent plus 0.10, is taken. The merchant receives 98.40 at the bank. In the books, revenue is 100.00, the fee is an expense of 1.60 and the bank receives 98.40.",
+  text(20, 76, "Customer pays", { size: 17, bold: true, anchor: "start" }) + `<rect x="150" y="48" width="540" height="40" rx="8" class="p"/>` + text(420, 75, "100.00", { size: 20, bold: true }) +
+  text(20, 146, "Processing fee", { size: 17, bold: true, anchor: "start" }) + `<rect x="${150 + 540 * 0.984}" y="118" width="${540 * 0.016}" height="40" rx="3" class="s"/>` + text(150 + 540 * 0.984 - 10, 145, "1.60 (1.5% + 0.10)", { size: 17, anchor: "end" }) +
+  text(20, 216, "Merchant gets", { size: 17, bold: true, anchor: "start" }) + `<rect x="150" y="188" width="${540 * 0.984}" height="40" rx="8" class="g"/>` + text(150 + 270 * 0.984, 215, "98.40 at the bank", { size: 20, bold: true }) +
+  `<path d="M150,100 L150,240 M690,100 L690,130" class="ln dash" opacity=".4"/>` +
+  box(30, 262, 660, 54, "k", ["In the books: revenue 100.00, fee expense 1.60, bank 98.40"], { size: 17, boldFirst: false }));
+
+D["settlement-calendar"] = (() => {
+  const cx = (i) => 84 + i * 92, days = ["Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu"];
+  const dot = (i, y) => `<circle cx="${cx(i)}" cy="${y}" r="9" class="p"/>`;
+  const pill = (i, y, t, cls) => `<rect x="${cx(i) - 40}" y="${y - 15}" width="80" height="30" rx="10" class="${cls}"/>` + text(cx(i), y + 6, t, { size: 15, bold: true });
+  const row = (y, title, sales, bi, fi) => text(26, y - 26, title, { size: 16, m: true, anchor: "start" }) + `<path d="M${cx(Math.min(...sales))},${y} L${cx(fi) - 40},${y}" class="ln"/>` + sales.map((i) => dot(i, y)).join("") + pill(bi, y, "batch", "s") + pill(fi, y, "funded", "g");
+  return wrap(720, 400, "A settlement calendar with a weekend", "Cut-off 17:00 and funding two business days after the batch day. A Friday sale before the cut-off is in the Friday batch and funded on Tuesday. A Friday sale after the cut-off, or a Saturday or Sunday sale, joins the Monday batch and is funded on Wednesday. If Monday is a public holiday the batch moves to Tuesday and funding to Thursday.",
+    `<rect x="${cx(1) - 46}" y="54" width="184" height="270" rx="10" class="s" opacity=".35"/>` +
+    days.map((d, i) => text(cx(i), 44, d, { size: 19, bold: true })).join("") +
+    row(120, "Friday sale before 17:00", [0], 0, 4) + row(212, "Friday after 17:00, Saturday or Sunday", [0, 1, 2], 3, 5) + row(304, "Same sales, but Monday is a public holiday", [0, 1, 2], 4, 6) +
+    text(360, 360, "T+2 counts business days only: Monday to Friday, minus holidays.", { size: 17, m: true }) + text(360, 384, "Shaded: the weekend.", { size: 15, m: true }));
+})();
+
+D["three-way-recon"] = wrap(720, 380, "Three-way reconciliation", "Three sources: your records, the processor report and the bank statement. Level one matches each transaction between your records and the processor report by ID, amount and status. Level two matches the net settlement total from the processor report to one deposit on the bank statement. Whatever is left over is a break or a timing item.",
+  box(20, 30, 200, 100, "k", ["Your records", "orders, refunds,", "the ledger"], { size: 17, lh: 24 }) + box(260, 30, 200, 100, "p", ["Processor report", "transactions, fees,", "settlement totals"], { size: 17, lh: 24 }) + box(500, 30, 200, 100, "g", ["Bank statement", "the deposits that", "really arrived"], { size: 17, lh: 24 }) +
+  `<path d="M120,130 L120,170 L330,170 L330,130" class="ln" fill="none"/><path d="M390,130 L390,170 L600,170 L600,130" class="ln" fill="none"/>` +
+  lines(225, 204, ["1  Match each transaction", "by ID, amount and status"], { size: 17, lh: 24 }) + lines(495, 204, ["2  Match the net settlement", "to one bank deposit"], { size: 17, lh: 24 }) +
+  box(110, 270, 500, 66, "s", ["What is left over is an open item", "timing with a date, or a break with an owner"], { size: 17, lh: 25 }));
+
+D["break-triage"] = (() => {
+  const q = [["Does it appear on another day?", "Timing: note the expected date", "g"], ["Does the difference equal a fee?", "Fee: book it correctly", "g"], ["Is it in a foreign currency?", "Check the rate and rounding", "g"], ["Is a reference duplicated?", "Duplicate: reverse one", "g"], ["Otherwise", "Missing or bad data: ask provider", "s"]];
+  return wrap(720, 450, "Triage for a break", "Ask five questions in order and stop at the first yes. Does the item appear in another day's report? Then it is timing. Is the difference equal to a fee? Then it is a fee difference. Is the item in a foreign currency? Then check the rate and rounding. Is a reference duplicated? Then reverse one. Otherwise it is missing or a data error and goes to the provider.",
+    q.map((r, i) => { const y = 20 + i * 82; return box(20, y, 330, 56, i === 4 ? "k" : "p", [(i + 1) + "  " + r[0]], { size: 18, boldFirst: false }) + line(`M350,${y + 28} L400,${y + 28}`) + (i < 4 ? text(374, y + 18, "yes", { size: 15, m: true }) : "") + box(400, y, 300, 56, r[2], [r[1]], { size: 16, boldFirst: false }) + (i < 4 ? line(`M185,${y + 56} L185,${y + 82}`) + text(199, y + 74, "no", { size: 15, m: true, anchor: "start" }) : ""); }).join("") +
+    text(360, 436, "Write the cause, the owner and a date on every break.", { size: 17, m: true }));
+})();
+
+D["fx-rounding"] = wrap(720, 400, "Where you round changes the answer", "Three sales of 33.33 USD at a rate of 0.9200. Rounding each sale gives 30.66 EUR three times, which is 91.98 EUR. Converting the total of 99.99 USD gives 91.9908, which rounds to 91.99 EUR. The two differ by 0.01 EUR, which is a rounding break. Agree one method and a tolerance.",
+  text(187, 36, "Round each sale", { size: 21, bold: true }) + text(533, 36, "Convert the total", { size: 21, bold: true }) +
+  [0, 1, 2].map((i) => box(20, 54 + i * 50, 335, 42, "k", ["33.33 x 0.9200 = 30.6636, so 30.66"], { size: 16, boldFirst: false })).join("") +
+  box(365, 54, 335, 142, "k", ["Add the sales first", "3 x 33.33 = 99.99 USD", "99.99 x 0.9200 = 91.9908", "rounds to 91.99"], { size: 16, lh: 30 }) +
+  box(20, 218, 335, 54, "g", ["3 x 30.66 = 91.98 EUR"], { size: 20 }) + box(365, 218, 335, 54, "g", ["91.99 EUR"], { size: 20 }) +
+  box(130, 298, 460, 52, "s", ["Difference 0.01 EUR: a rounding break"], { size: 19 }) +
+  text(360, 380, "Copy the processor's method and write down a tolerance.", { size: 17, m: true }));
+
+D["month-close"] = (() => {
+  const st = [["Cut off", "events belong to the", "month they happened"], ["Reconcile", "every bank and", "processor account"], ["Clear breaks", "each has a cause,", "an owner and a date"], ["Post accruals", "refunds, chargebacks", "and fees to come"], ["Review", "against last month,", "by a second person"], ["Lock the period", "later changes go", "into the next period"]];
+  return wrap(720, 360, "The monthly close", "Six steps in order: cut off the period, reconcile every bank and processor account, clear or explain breaks, post accruals for refunds, chargebacks and fees to come, review and approve with a second person, and lock the period.",
+    st.map((s, i) => { const r = Math.floor(i / 3), c = i % 3, x = 20 + c * 230, y = 30 + r * 140; return box(x, y, 210, 100, i === 5 ? "g" : "k", s, { size: 16, lh: 24 }) + badge(x + 8, y + 8, i + 1); }).join("") +
+    line("M230,80 L250,80") + line("M460,80 L480,80") + line("M230,220 L250,220") + line("M460,220 L480,220") + line("M585,130 L585,150 L125,150 L125,170") +
+    text(360, 332, "Estimates are written down, and checked next month.", { size: 18, m: true }));
+})();
+
 module.exports = D;
