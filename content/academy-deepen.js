@@ -2,7 +2,7 @@
 // Deepening of standalone and companion courses (wave 1, December 2026). Each spec keeps the lesson ids,
 // order, lab tasks and quiz positions of the original course. Existing lessons are rewritten longer, new
 // lessons are appended at the end, and extra quiz questions are appended.
-const SPECS = ["transaction-types", "payments-capstone", "payouts-for-platforms", "bits-bytes-and-tlv", "api-security", "payment-requirements", "recurring", "tokenization", "card-present", "qr-payments", "ussd-mobile-money", "chip-data-bits-and-requests", "terminal-messaging", "pos-acquiring", "pin-security-journey", "payment-cryptography", "messaging-formats"];
+const SPECS = ["transaction-types", "payments-capstone", "payouts-for-platforms", "bits-bytes-and-tlv", "api-security", "payment-requirements", "recurring", "tokenization", "card-present", "qr-payments", "ussd-mobile-money", "chip-data-bits-and-requests", "terminal-messaging", "pos-acquiring", "pin-security-journey", "payment-cryptography", "messaging-formats", "card-account-lifecycle", "buy-now-pay-later", "mobile-wallets-hce", "merchant-risk", "ai-in-payments"];
 module.exports = function (courses) {
   const byId = Object.fromEntries(courses.map((c) => [c.id, c]));
   for (const name of SPECS) {
