@@ -4,7 +4,7 @@
 // This catches "a new file is missing from the image" before it reaches production, which is what crashed a deploy once.
 const fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process");
 const ROOT = path.join(__dirname, ".."), PORT = 18900 + Math.floor(Math.random() * 90);
-const PAGES = ["/health", "/", "/labs", "/academy", "/knowledge", "/intelligence", "/careers", "/startups", "/developers", "/labs/risk", "/labs/controls", "/labs/tokens", "/labs/agents", "/labs/kpis", "/privacy", "/terms"];
+const PAGES = ["/health", "/", "/labs", "/academy", "/knowledge", "/intelligence", "/careers", "/startups", "/experts", "/developers", "/labs/risk", "/labs/controls", "/labs/tokens", "/labs/agents", "/labs/kpis", "/privacy", "/terms"];
 const fail = (m) => { console.error("IMAGE CHECK FAILED: " + m); process.exit(1); };
 
 const dockerfile = fs.readFileSync(path.join(ROOT, "Dockerfile"), "utf8");

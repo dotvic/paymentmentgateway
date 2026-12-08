@@ -91,6 +91,7 @@ Zanboxx is organised as six areas, each with its own pages and API:
 | Knowledge Centre | `/knowledge` | Guides, reference and a glossary with search. `GET /v1/knowledge`, `GET /v1/glossary`. |
 | Fintech Intelligence | `/intelligence` | Research notes, RSS at `/intelligence/feed.xml`, and an optional headline feed from `INTEL_FEEDS` (comma-separated https RSS/Atom URLs; only title, link, source and a short snippet are shown). |
 | Fintech Careers | `/careers` | Moderated job board (verified email to post, admin approval, 60-day expiry, report button hides a listing after 3 reports), career paths and a skills profile built from Academy progress. |
+| Hire an SME | `/experts` | Moderated experts directory (signed-in browsing, verified email to list or enquire, admin approval at `/admin/experts`, 180-day listing with renewal, report button hides a profile after 3 reports, on-site inbox, no payments or email). |
 | Startup Hub | `/startups` | Launch roadmap with saved progress, guides, and a moderated startup directory. |
 
 Payment Labs also has a risk engine lab (`/labs/risk`: tune thresholds and rules on 58 practice payments, `POST /v1/risk/evaluate`, `POST /v1/risk/score`) and a KPI page (`/labs/kpis`, `GET /v1/kpis`: approval, decline, refund and dispute rates from your own payments).

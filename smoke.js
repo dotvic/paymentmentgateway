@@ -1251,6 +1251,37 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
       const sc = await A("POST", "/v1/startups/directory", sp); assert.equal(sc.status, 201); assert.equal((await raw("GET", "/v1/startups/directory")).body.data.length, 0);
       assert.equal((await raw("POST", `/admin/startups/${sc.body.id}/approve`, null, ADM)).body.status, "approved"); assert.match((await raw("GET", "/startups/directory")).text, /PayCo/);
       assert.equal((await A("DELETE", "/v1/startups/directory/" + sc.body.id)).status, 200);
+      // experts (Hire an SME)
+      { const E = (await raw("POST", "/v1/accounts")).body.api_key, C = (await raw("POST", "/v1/accounts")).body.api_key;
+        const X = (m, pth, b) => raw(m, pth, b, E), Y = (m, pth, b) => raw(m, pth, b, C);
+        const verifyMail = async (tok, email) => { key = tok; await api("POST", "/v1/account/email", { email }); await sleep(150); assert.equal((await api("POST", "/v1/email/verify", { token: lastLink("verify") })).status, 200); };
+        for (const pth of ["/experts", "/experts/join", "/experts/inbox", "/experts/exp_00"]) { const r = await raw("GET", pth); assert.equal(r.status, 200, pth); assert.match(r.text, /Hire an SME|Expert|enquiries/); assert.ok(r.text.includes('name="robots" content="noindex"')); }
+        assert.equal((await raw("GET", "/experts/nope")).status, 404); assert.equal((await raw("GET", "/v1/experts")).status, 401, "the directory needs an account");
+        const prof = { display_name: "Ewa Test", headline: "Acquiring and certification specialist", bio: "I help acquirers and merchants through certification, terminal testing and reconciliation. Twelve years of work on card and bank rails.", topics: ["acquiring", "terminals-emv"], project_types: ["review", "certification"], years: 12, rate_band: "100-200", availability: "available", work: "remote", region: "Warsaw, Poland", languages: ["English", "Polish"], links: ["https://expert.example/ewa"], accepts_enquiries: true, show_badges: false };
+        assert.equal((await X("PUT", "/v1/experts/me", prof)).status, 403, "unverified email cannot list");
+        await verifyMail(E, "expert1@example.test"); await verifyMail(C, "company1@example.test"); key = undefined;
+        assert.equal((await X("PUT", "/v1/experts/me", { ...prof, topics: ["nonsense"] })).status, 400); assert.equal((await X("PUT", "/v1/experts/me", { ...prof, links: ["http://expert.example"] })).status, 400); assert.equal((await X("PUT", "/v1/experts/me", { ...prof, bio: "too short" })).status, 400); assert.equal((await X("PUT", "/v1/experts/me", { ...prof, years: 1.5 })).status, 400);
+        const made = await X("PUT", "/v1/experts/me", prof); assert.equal(made.status, 201, JSON.stringify(made.body)); assert.equal(made.body.status, "pending"); const EID = made.body.id;
+        assert.equal((await Y("GET", "/v1/experts")).body.data.length, 0, "pending profiles are hidden"); assert.equal((await Y("GET", "/v1/experts/" + EID)).status, 404); assert.equal((await X("GET", "/v1/experts/" + EID)).status, 200, "owner sees own pending profile");
+        assert.equal((await raw("GET", "/admin/experts?status=pending", null, ADM)).body.data.length >= 1, true); assert.equal((await raw("POST", `/admin/experts/${EID}/approve`, null, ADM)).body.status, "approved");
+        const listed = await Y("GET", "/v1/experts"); assert.equal(listed.body.data.length, 1); assert.ok(!JSON.stringify(listed.body).includes("expert1@example.test") && !JSON.stringify(listed.body).includes("bio"), "list hides email and full bio");
+        assert.equal((await Y("GET", "/v1/experts?topic=acquiring")).body.data.length, 1); assert.equal((await Y("GET", "/v1/experts?topic=fraud-risk")).body.data.length, 0); assert.equal((await Y("GET", "/v1/experts?q=warsaw&availability=available&rate=100-200&work=remote")).body.data.length, 1); assert.equal((await Y("GET", "/v1/experts?work=onsite")).body.data.length, 0, "a remote expert is not listed for on-site work");
+        assert.equal((await Y("GET", "/v1/experts?availability=limited")).body.data.length, 0); assert.equal((await Y("GET", "/v1/experts?course=instant-payments-open-banking")).body.data.length, 0);
+        assert.match((await Y("GET", "/v1/experts/" + EID)).body.bio, /certification/);
+        const enq = { company: "Acme Pay", project_type: "certification", budget: "3 weeks", reply_email: "buyer@example.test", message: "We need help planning terminal certification for a new POS rollout across three countries." };
+        assert.equal((await X("POST", `/v1/experts/${EID}/enquiries`, enq)).status, 409, "no self enquiries");
+        assert.equal((await Y("POST", `/v1/experts/${EID}/enquiries`, { ...enq, reply_email: "nope" })).status, 400); assert.equal((await Y("POST", `/v1/experts/${EID}/enquiries`, { ...enq, message: "short" })).status, 400);
+        const sent = await Y("POST", `/v1/experts/${EID}/enquiries`, enq); assert.equal(sent.status, 201); assert.equal((await Y("POST", `/v1/experts/${EID}/enquiries`, enq)).status, 429, "one enquiry per expert a week");
+        const inbox = (await X("GET", "/v1/experts/inbox")).body.data; assert.equal(inbox.length, 1); assert.equal(inbox[0].reply_email, "buyer@example.test"); assert.equal(inbox[0].read, false); assert.equal((await Y("GET", "/v1/experts/inbox")).body.data.length, 0, "other accounts see no inbox");
+        assert.equal((await Y("POST", `/v1/experts/inbox/${inbox[0].id}/read`)).status, 404); assert.equal((await X("POST", `/v1/experts/inbox/${inbox[0].id}/read`)).status, 200); assert.equal((await X("GET", "/v1/experts/inbox")).body.data[0].read, true);
+        assert.equal((await Y("POST", `/v1/experts/${EID}/report`)).status, 200); assert.equal((await Y("POST", `/v1/experts/${EID}/report`)).status, 200); assert.equal((await raw("GET", "/admin/experts", null, ADM)).body.data.find((e) => e.id === EID).reports, 1, "one reporter counted once");
+        assert.equal((await X("PUT", "/v1/experts/me", { ...prof, availability: "limited", rate_band: "over-200" })).body.status, "approved", "availability changes need no new review");
+        assert.equal((await Y("GET", "/v1/experts?availability=limited")).body.data.length, 1);
+        assert.equal((await X("PUT", "/v1/experts/me", { ...prof, bio: prof.bio + " Now also training teams." })).body.status, "pending", "a changed bio goes back to review"); assert.equal((await Y("GET", "/v1/experts")).body.data.length, 0);
+        assert.equal((await raw("POST", `/admin/experts/${EID}/reject`, { reason: "Needs detail" }, ADM)).body.status, "rejected"); assert.equal((await X("GET", "/v1/experts/me")).body.reject_reason, "Needs detail");
+        assert.equal((await raw("POST", `/admin/experts/${EID}/approve`, null, ADM)).body.status, "approved");
+        assert.equal((await X("DELETE", "/v1/account", { confirm: true })).status, 200); assert.equal((await raw("GET", "/admin/experts", null, ADM)).body.data.some((e) => e.id === EID), false, "deleting an account removes its expert profile");
+        assert.equal((await Y("GET", "/v1/experts")).body.data.length, 0); }
       key = undefined;
 
     // POS acquiring and certification lab (free accounts allow 30 requests a minute, so each phase uses a fresh account)

@@ -12,6 +12,7 @@ const SECTIONS = [
   { id: "intelligence", href: "/intelligence", name: "Fintech Intelligence", short: "Intelligence", sub: "News and research", blurb: "Research notes from the Zanboxx team and a headline feed from the public sources we follow, always linked back to the original.", color: "#38b6ff" },
   { id: "careers", href: "/careers", name: "Fintech Careers", short: "Careers", sub: "Jobs and professional growth", blurb: "A moderated job board for payments and fintech roles, career paths that tell you what to learn, and a skills profile built from your Academy progress.", color: "#ff4fa3" },
   { id: "startups", href: "/startups", name: "Startup Hub", short: "Startups", sub: "Build fintech businesses", blurb: "A launch roadmap from idea to go-live, practical guides on licensing, risk and unit economics, and a directory where founders list their companies.", color: "#ffc23d" },
+  { id: "experts", href: "/experts", name: "Hire an SME", short: "Experts", sub: "Find a subject-matter expert", blurb: "A directory where payments and fintech experts list themselves for specific projects, and companies find them. We introduce the parties; you agree the work directly.", color: "#3ddc97" },
 ];
 
 let BASE_CSS = "";

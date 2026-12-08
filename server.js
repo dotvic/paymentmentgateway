@@ -632,6 +632,12 @@ function purgeAccount(id) {
   if (a) dropAccountEmail(a);
   delete DB.accounts[id];
   for (const h of Object.keys(DB.keys)) if (DB.keys[h] === id) delete DB.keys[h];
+  // Listings and profiles belong to the account: remove them with it, as the Privacy page promises.
+  const R = DB.records || {};
+  for (const kind of ["job", "startup"]) for (const [k, v] of Object.entries(R[kind] || {})) if (v.account === id) delete R[kind][k];
+  const gone = new Set(Object.values(R.expert || {}).filter((v) => v.account === id).map((v) => v.id));
+  for (const k of gone) delete R.expert[k];
+  for (const [k, v] of Object.entries(R.enquiry || {})) if (gone.has(v.expert) || v.from === id) delete R.enquiry[k];
   save();
 }
 function purgeInactive() {
