@@ -1,0 +1,42 @@
+name: Deploy production
+# One-click production deploy from GitHub, for when flyctl cannot run on your own computer.
+# Actions > Deploy production > Run workflow. Tests run first, then production (needs your approval if the
+# production environment has required reviewers), then a health check and an automatic rollback on failure.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: release
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test
+      - run: npm run check:image
+  production:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Remember the image that is live now
+        id: prev
+        env: { FLY_API_TOKEN: "${{ secrets.FLY_API_TOKEN_PRODUCTION }}" }
+        run: |
+          img=$(flyctl status --app paymentmentgateway --json | jq -r '.Machines[0].config.image // empty')
+          echo "image=$img" >> "$GITHUB_OUTPUT"; echo "previous image: $img"
+      - name: Deploy
+        env: { FLY_API_TOKEN: "${{ secrets.FLY_API_TOKEN_PRODUCTION }}" }
+        run: flyctl deploy --remote-only --config fly.toml --ha=false
+      - name: Verify
+        run: scripts/verify-deploy.sh https://zanboxx.com
+      - name: Roll back on failure
+        if: failure() && steps.prev.outputs.image != ''
+        env: { FLY_API_TOKEN: "${{ secrets.FLY_API_TOKEN_PRODUCTION }}" }
+        run: |
+          flyctl deploy --app paymentmentgateway --image "${{ steps.prev.outputs.image }}" --ha=false
+          scripts/verify-deploy.sh https://zanboxx.com

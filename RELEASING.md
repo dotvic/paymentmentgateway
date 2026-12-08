@@ -9,6 +9,9 @@ git push origin v0.4.0
 ```
 The Release workflow then: runs tests, deploys to staging, verifies it, waits for your approval, deploys to production, verifies https://zanboxx.com, and rolls back to the previous image by itself if verification fails.
 
+## Deploy without flyctl on your computer
+If your computer blocks `fly.exe`, deploy from GitHub instead: Actions > Deploy production > Run workflow. It runs the tests, deploys `main` to production, checks https://zanboxx.com and rolls back by itself if the check fails. It needs only the `FLY_API_TOKEN_PRODUCTION` secret and the `production` environment from the one-time setup below (no staging app).
+
 ## Roll back by hand
 - GitHub: Actions > Rollback > Run workflow. Run once with the image empty to list recent images in the log, then run again with the image to restore.
 - Terminal: `fly releases --app paymentmentgateway --image` then `fly deploy --app paymentmentgateway --image <image> --ha=false`
