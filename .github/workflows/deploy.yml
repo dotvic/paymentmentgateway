@@ -33,10 +33,10 @@ jobs:
         env: { FLY_API_TOKEN: "${{ secrets.FLY_API_TOKEN_PRODUCTION }}" }
         run: flyctl deploy --remote-only --config fly.toml --ha=false
       - name: Verify
-        run: scripts/verify-deploy.sh https://zanboxx.com
+        run: bash scripts/verify-deploy.sh https://zanboxx.com
       - name: Roll back on failure
         if: failure() && steps.prev.outputs.image != ''
         env: { FLY_API_TOKEN: "${{ secrets.FLY_API_TOKEN_PRODUCTION }}" }
         run: |
           flyctl deploy --app paymentmentgateway --image "${{ steps.prev.outputs.image }}" --ha=false
-          scripts/verify-deploy.sh https://zanboxx.com
+          bash scripts/verify-deploy.sh https://zanboxx.com
