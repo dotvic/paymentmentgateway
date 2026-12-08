@@ -208,7 +208,9 @@ const srv = spawn("node", ["server.js"], { cwd: ROOT, stdio: "inherit", env: { .
       await p5.screenshot({ path: OUT + "/script.png", fullPage: false });
       await (await p5.$("#script")).screenshot({ path: OUT + "/script-section.png" });
       await p5.setViewportSize({ width: 390, height: 844 }); await sleep(400);
-      const ov = await p5.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (ov > 1) { const w = await p5.evaluate(() => [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && !(() => { for (let a = e.parentElement; a && a !== document.documentElement; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o === "auto" || o === "scroll" || o === "hidden") return true; } return false; })()).slice(0, 8).map((e) => e.tagName + "." + e.className + "#" + e.id + " " + Math.round(e.getBoundingClientRect().right) + " in " + (e.parentElement ? e.parentElement.tagName + "." + e.parentElement.className : ""))); console.log("OVERFLOW CULPRITS", JSON.stringify(w)); }
+      // Layout and transitions can still be settling after a resize; only an overflow that persists for 3 seconds counts.
+      let ov = 0; for (let i = 0; i < 15; i++) { ov = await p5.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (ov <= 1) break; await sleep(200); }
+      if (ov > 1) { const w = await p5.evaluate(() => [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 && !(() => { for (let a = e.parentElement; a && a !== document.documentElement; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o === "auto" || o === "scroll" || o === "hidden") return true; } return false; })()).slice(0, 8).map((e) => e.tagName + "." + e.className + "#" + e.id + " " + Math.round(e.getBoundingClientRect().right) + " in " + (e.parentElement ? e.parentElement.tagName + "." + e.parentElement.className : ""))); console.log("OVERFLOW CULPRITS", JSON.stringify(w)); }
       assert.ok(ov <= 1, "no horizontal scroll on mobile with script and inspector, overflow=" + ov);
       await ctx3.close(); }
 
