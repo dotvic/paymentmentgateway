@@ -881,5 +881,6 @@ module.exports.push(...require("./academy-deep-acq"));
 module.exports.push(...require("./academy-deep-risk"));
 module.exports.push(...require("./academy-deep-fin"));
 module.exports.push(...require("./academy-deep-instant"));
+module.exports.push(...require("./academy-deep-routing"));
 require("./academy-deepen")(module.exports);
 require("./academy-status")(module.exports);
