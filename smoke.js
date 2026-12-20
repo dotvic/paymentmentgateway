@@ -78,7 +78,7 @@ const card = (n, extra = {}) => ({ request_id: "r_" + Math.random().toString(36)
     for (let i = 0; i < 50; i++) { try { await fetch(BASE + "/health"); break; } catch { await sleep(100); } }
     const home = await fetch(BASE + "/");
     assert.equal(home.status, 200); assert.ok((await home.text()).includes("Zanboxx"), "landing page served");
-    for (const [u, type] of [["/favicon.svg", "image/svg+xml"], ["/favicon.png", "image/png"], ["/favicon.ico", "image/png"], ["/apple-touch-icon.png", "image/png"]]) {
+    for (const [u, type] of [["/favicon.svg", "image/svg+xml"], ["/favicon.png", "image/png"], ["/favicon.ico", "image/png"], ["/apple-touch-icon.png", "image/png"], ["/logo.png", "image/png"], ["/logo-mark.png", "image/png"]]) {
       const ic = await fetch(BASE + u); assert.equal(ic.status, 200, u); assert.equal(ic.headers.get("content-type"), type, u); assert.ok((await ic.arrayBuffer()).byteLength > 300, u);
     }
     assert.ok((await (await fetch(BASE + "/terms")).text()).includes('rel="icon"'), "legal pages link the icon");
@@ -1224,7 +1224,7 @@ await api("POST", "/v1/account/email", { email: "learner@example.test" }); await
       const art = { title: "Note <script>x</script>", summary: "Summary", markdown: "# Hi\n\n<img src=x onerror=alert(1)> [bad](javascript:alert(1))" };
       assert.equal((await raw("PUT", "/admin/articles/smoke-note", art)).status, 401);
       assert.equal((await raw("PUT", "/admin/articles/smoke-note", art, ADM)).status, 200); assert.equal((await raw("PUT", "/admin/articles/why-payments-get-declined", art, ADM)).status, 409);
-      const ap = (await raw("GET", "/intelligence/smoke-note")).text; assert.ok(!/<img|<script>x|href="javascript/i.test(ap), "article markup escaped");
+      const ap = (await raw("GET", "/intelligence/smoke-note")).text.replace(/<img src="\/logo-mark\.png"[^>]*>/, ""); assert.ok(!/<img|<script>x|href="javascript/i.test(ap), "article markup escaped");
       assert.match((await raw("GET", "/intelligence/feed.xml")).text, /smoke-note/); assert.equal((await raw("DELETE", "/admin/articles/smoke-note", null, ADM)).status, 200);
       assert.equal((await raw("GET", "/v1/intelligence/headlines")).body.configured, false);
       // careers

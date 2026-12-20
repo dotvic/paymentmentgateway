@@ -50,7 +50,7 @@ const LEGAL = {
 const SITEUI = require("./siteui");
 const PAGES = {}, ASSETS = {};
 (function loadAssets() {
-  const files = { "/favicon.svg": ["favicon.svg", "image/svg+xml"], "/favicon.png": ["favicon.png", "image/png"], "/favicon.ico": ["favicon.png", "image/png"], "/apple-touch-icon.png": ["apple-touch-icon.png", "image/png"] };
+  const files = { "/favicon.svg": ["favicon.svg", "image/svg+xml"], "/favicon.png": ["favicon.png", "image/png"], "/favicon.ico": ["favicon.png", "image/png"], "/apple-touch-icon.png": ["apple-touch-icon.png", "image/png"], "/logo.png": ["logo.png", "image/png"], "/logo-mark.png": ["logo-mark.png", "image/png"] };
   for (const [url, [f, type]] of Object.entries(files)) { try { ASSETS[url] = { body: fs.readFileSync(require("path").join(PUBLIC_DIR, f)), type }; } catch {} }
 })();
 (function loadPages() {

@@ -128,7 +128,7 @@ table.fields td:first-child{white-space:nowrap;word-break:normal}
 /* ---- Zanboxx look ---- */
 body{background-color:var(--paper);background-image:radial-gradient(900px 500px at 90% -80px,rgba(255,107,87,.18),transparent 70%),radial-gradient(800px 500px at -10% 120px,rgba(56,182,255,.16),transparent 70%);background-repeat:no-repeat;font-family:ui-rounded,"Avenir Next","Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif}
 .brand{display:inline-flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-.03em}
-.brand svg{width:34px;height:34px;flex:none}
+.brand svg{width:34px;height:34px;flex:none}.brand img.logo{display:block;height:54px;width:auto;max-width:70vw}
 .brand span{background:linear-gradient(90deg,var(--coral),var(--pink) 45%,var(--grape));-webkit-background-clip:text;background-clip:text;color:transparent}
 nav a{font-weight:600}
 nav a:nth-child(5n+1):hover{color:var(--coral)}nav a:nth-child(5n+2):hover{color:var(--grape)}nav a:nth-child(5n+3):hover{color:var(--pink)}nav a:nth-child(5n+4):hover{color:var(--sky)}nav a:nth-child(5n):hover{color:var(--ok)}
@@ -173,7 +173,7 @@ footer{border-top:0;background:linear-gradient(90deg,var(--coral),var(--sun),var
 <body>
 <div class="wrap">
 <header class="top">
-  <a class="brand" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="26" width="36" height="10" rx="5" fill="#ffc23d"/><path d="M8 26V15h4v-3h4v3h2V9h4v6h2v-3h4v3h4v11z" fill="#ff6b57"/><path d="M17 26v-6a3 3 0 0 1 6 0v6z" fill="#fff"/><path d="M20 9V3l6 2.5L20 8" fill="#6a3df0"/></svg><span>Zanboxx</span></a>
+  <a class="brand" href="/"><img class="logo" src="/logo.png" alt="Zanboxx: learn, build, pay, scale" width="190" height="60"></a>
   <nav aria-label="Sections"><a href="#try">Try it</a><a href="#lab">3DS lab</a><a href="#cards">Test cards</a><a href="#script">Script</a><a href="#webhooks">Webhooks</a><a href="#cof">Card on file</a><a href="#settle">Settlement</a><a href="#cplab">POS &amp; ATM</a><a href="#tutor">Tutor</a><a href="#disputes">Disputes</a><a href="#api">API</a><a href="#plans">Plans</a></nav>
 </header>
 
